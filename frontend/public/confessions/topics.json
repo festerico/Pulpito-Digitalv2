@@ -1,0 +1,1076 @@
+{
+  "topics": [
+    {
+      "slug": "escrituras",
+      "label": "Las Escrituras",
+      "refs": [
+        {
+          "doc": "westminster",
+          "id": "1.1"
+        },
+        {
+          "doc": "belgic",
+          "id": "3"
+        },
+        {
+          "doc": "belgic",
+          "id": "5"
+        },
+        {
+          "doc": "belgic",
+          "id": "7"
+        },
+        {
+          "doc": "westminster_larger",
+          "id": "3"
+        },
+        {
+          "doc": "westminster_larger",
+          "id": "4"
+        },
+        {
+          "doc": "westminster_larger",
+          "id": "5"
+        }
+      ]
+    },
+    {
+      "slug": "dios-trinidad",
+      "label": "Dios y la Trinidad",
+      "refs": [
+        {
+          "doc": "westminster",
+          "id": "2.1"
+        },
+        {
+          "doc": "westminster",
+          "id": "2.3"
+        },
+        {
+          "doc": "belgic",
+          "id": "1"
+        },
+        {
+          "doc": "belgic",
+          "id": "8"
+        },
+        {
+          "doc": "belgic",
+          "id": "9"
+        },
+        {
+          "doc": "westminster_larger",
+          "id": "2"
+        },
+        {
+          "doc": "westminster_larger",
+          "id": "7"
+        },
+        {
+          "doc": "westminster_larger",
+          "id": "9"
+        },
+        {
+          "doc": "westminster_larger",
+          "id": "10"
+        },
+        {
+          "doc": "westminster_larger",
+          "id": "11"
+        }
+      ]
+    },
+    {
+      "slug": "decreto-eleccion",
+      "label": "El decreto eterno de Dios y la elección",
+      "refs": [
+        {
+          "doc": "westminster",
+          "id": "3.1"
+        },
+        {
+          "doc": "westminster",
+          "id": "3.5"
+        },
+        {
+          "doc": "heidelberg",
+          "id": "52"
+        },
+        {
+          "doc": "heidelberg",
+          "id": "54"
+        },
+        {
+          "doc": "belgic",
+          "id": "16"
+        },
+        {
+          "doc": "dort",
+          "id": "1.A6"
+        },
+        {
+          "doc": "dort",
+          "id": "1.A7"
+        },
+        {
+          "doc": "westminster_larger",
+          "id": "12"
+        },
+        {
+          "doc": "westminster_larger",
+          "id": "13"
+        }
+      ]
+    },
+    {
+      "slug": "providencia",
+      "label": "La providencia de Dios",
+      "refs": [
+        {
+          "doc": "westminster",
+          "id": "5.1"
+        },
+        {
+          "doc": "heidelberg",
+          "id": "26"
+        },
+        {
+          "doc": "heidelberg",
+          "id": "27"
+        },
+        {
+          "doc": "heidelberg",
+          "id": "28"
+        },
+        {
+          "doc": "belgic",
+          "id": "12"
+        },
+        {
+          "doc": "belgic",
+          "id": "13"
+        },
+        {
+          "doc": "westminster_larger",
+          "id": "18"
+        },
+        {
+          "doc": "westminster_larger",
+          "id": "20"
+        }
+      ]
+    },
+    {
+      "slug": "caida-pecado-original",
+      "label": "La caída y el pecado original",
+      "refs": [
+        {
+          "doc": "belgic",
+          "id": "15"
+        },
+        {
+          "doc": "heidelberg",
+          "id": "10"
+        },
+        {
+          "doc": "dort",
+          "id": "3&4.R1"
+        },
+        {
+          "doc": "westminster_larger",
+          "id": "22"
+        },
+        {
+          "doc": "westminster_larger",
+          "id": "24"
+        },
+        {
+          "doc": "westminster_larger",
+          "id": "25"
+        },
+        {
+          "doc": "westminster_larger",
+          "id": "26"
+        },
+        {
+          "doc": "westminster_larger",
+          "id": "27"
+        }
+      ]
+    },
+    {
+      "slug": "pacto",
+      "label": "El pacto",
+      "refs": [
+        {
+          "doc": "westminster",
+          "id": "7.1"
+        },
+        {
+          "doc": "westminster",
+          "id": "7.3"
+        },
+        {
+          "doc": "heidelberg",
+          "id": "74"
+        },
+        {
+          "doc": "heidelberg",
+          "id": "82"
+        },
+        {
+          "doc": "belgic",
+          "id": "34"
+        },
+        {
+          "doc": "westminster_larger",
+          "id": "30"
+        },
+        {
+          "doc": "westminster_larger",
+          "id": "31"
+        },
+        {
+          "doc": "westminster_larger",
+          "id": "32"
+        },
+        {
+          "doc": "westminster_larger",
+          "id": "34"
+        },
+        {
+          "doc": "westminster_larger",
+          "id": "35"
+        }
+      ]
+    },
+    {
+      "slug": "cristo-mediador",
+      "label": "Cristo el Mediador",
+      "refs": [
+        {
+          "doc": "westminster",
+          "id": "8.1"
+        },
+        {
+          "doc": "westminster",
+          "id": "8.2"
+        },
+        {
+          "doc": "belgic",
+          "id": "18"
+        },
+        {
+          "doc": "belgic",
+          "id": "19"
+        },
+        {
+          "doc": "belgic",
+          "id": "20"
+        },
+        {
+          "doc": "belgic",
+          "id": "21"
+        },
+        {
+          "doc": "westminster_larger",
+          "id": "36"
+        },
+        {
+          "doc": "westminster_larger",
+          "id": "38"
+        },
+        {
+          "doc": "westminster_larger",
+          "id": "39"
+        },
+        {
+          "doc": "westminster_larger",
+          "id": "40"
+        }
+      ]
+    },
+    {
+      "slug": "libre-albedrio",
+      "label": "El libre albedrío",
+      "refs": [
+        {
+          "doc": "westminster",
+          "id": "9.1"
+        },
+        {
+          "doc": "westminster",
+          "id": "9.3"
+        },
+        {
+          "doc": "belgic",
+          "id": "14"
+        },
+        {
+          "doc": "dort",
+          "id": "3&4.A16"
+        }
+      ]
+    },
+    {
+      "slug": "llamamiento-eficaz-regeneracion",
+      "label": "El llamamiento eficaz y la regeneración",
+      "refs": [
+        {
+          "doc": "westminster",
+          "id": "10.1"
+        },
+        {
+          "doc": "heidelberg",
+          "id": "8"
+        },
+        {
+          "doc": "heidelberg",
+          "id": "71"
+        },
+        {
+          "doc": "dort",
+          "id": "1.A7"
+        },
+        {
+          "doc": "dort",
+          "id": "3&4.A12"
+        },
+        {
+          "doc": "westminster_larger",
+          "id": "67"
+        },
+        {
+          "doc": "westminster_larger",
+          "id": "68"
+        }
+      ]
+    },
+    {
+      "slug": "justificacion",
+      "label": "La justificación",
+      "refs": [
+        {
+          "doc": "westminster",
+          "id": "11.1"
+        },
+        {
+          "doc": "westminster",
+          "id": "11.3"
+        },
+        {
+          "doc": "heidelberg",
+          "id": "59"
+        },
+        {
+          "doc": "heidelberg",
+          "id": "60"
+        },
+        {
+          "doc": "heidelberg",
+          "id": "61"
+        },
+        {
+          "doc": "belgic",
+          "id": "22"
+        },
+        {
+          "doc": "belgic",
+          "id": "23"
+        },
+        {
+          "doc": "westminster_larger",
+          "id": "70"
+        },
+        {
+          "doc": "westminster_larger",
+          "id": "71"
+        }
+      ]
+    },
+    {
+      "slug": "adopcion",
+      "label": "La adopción",
+      "refs": [
+        {
+          "doc": "westminster",
+          "id": "12.1"
+        },
+        {
+          "doc": "heidelberg",
+          "id": "33"
+        },
+        {
+          "doc": "dort",
+          "id": "1.A7"
+        },
+        {
+          "doc": "westminster_larger",
+          "id": "74"
+        }
+      ]
+    },
+    {
+      "slug": "santificacion",
+      "label": "La santificación",
+      "refs": [
+        {
+          "doc": "westminster",
+          "id": "13.1"
+        },
+        {
+          "doc": "heidelberg",
+          "id": "18"
+        },
+        {
+          "doc": "heidelberg",
+          "id": "24"
+        },
+        {
+          "doc": "heidelberg",
+          "id": "70"
+        },
+        {
+          "doc": "belgic",
+          "id": "24"
+        },
+        {
+          "doc": "dort",
+          "id": "1.A7"
+        },
+        {
+          "doc": "westminster_larger",
+          "id": "75"
+        },
+        {
+          "doc": "westminster_larger",
+          "id": "77"
+        },
+        {
+          "doc": "westminster_larger",
+          "id": "78"
+        }
+      ]
+    },
+    {
+      "slug": "fe-salvadora",
+      "label": "La fe salvadora",
+      "refs": [
+        {
+          "doc": "westminster",
+          "id": "14.1"
+        },
+        {
+          "doc": "westminster",
+          "id": "14.2"
+        },
+        {
+          "doc": "dort",
+          "id": "1.A15"
+        },
+        {
+          "doc": "westminster_larger",
+          "id": "72"
+        },
+        {
+          "doc": "westminster_larger",
+          "id": "73"
+        }
+      ]
+    },
+    {
+      "slug": "arrepentimiento",
+      "label": "El arrepentimiento",
+      "refs": [
+        {
+          "doc": "westminster",
+          "id": "15.1"
+        },
+        {
+          "doc": "heidelberg",
+          "id": "81"
+        },
+        {
+          "doc": "heidelberg",
+          "id": "88"
+        },
+        {
+          "doc": "westminster_larger",
+          "id": "76"
+        }
+      ]
+    },
+    {
+      "slug": "buenas-obras",
+      "label": "Las buenas obras",
+      "refs": [
+        {
+          "doc": "westminster",
+          "id": "16.1"
+        },
+        {
+          "doc": "heidelberg",
+          "id": "62"
+        },
+        {
+          "doc": "heidelberg",
+          "id": "86"
+        },
+        {
+          "doc": "heidelberg",
+          "id": "91"
+        },
+        {
+          "doc": "belgic",
+          "id": "24"
+        },
+        {
+          "doc": "dort",
+          "id": "4.A10"
+        },
+        {
+          "doc": "westminster_larger",
+          "id": "97"
+        }
+      ]
+    },
+    {
+      "slug": "perseverancia",
+      "label": "La perseverancia de los santos",
+      "refs": [
+        {
+          "doc": "westminster",
+          "id": "17.1"
+        },
+        {
+          "doc": "dort",
+          "id": "1.A16"
+        },
+        {
+          "doc": "dort",
+          "id": "4.A9"
+        },
+        {
+          "doc": "dort",
+          "id": "4.A11"
+        },
+        {
+          "doc": "dort",
+          "id": "4.A12"
+        },
+        {
+          "doc": "westminster_larger",
+          "id": "79"
+        },
+        {
+          "doc": "westminster_larger",
+          "id": "80"
+        }
+      ]
+    },
+    {
+      "slug": "seguridad-salvacion",
+      "label": "La seguridad de la salvación",
+      "refs": [
+        {
+          "doc": "westminster",
+          "id": "18.1"
+        },
+        {
+          "doc": "westminster",
+          "id": "18.2"
+        },
+        {
+          "doc": "belgic",
+          "id": "26"
+        },
+        {
+          "doc": "dort",
+          "id": "1.A12"
+        },
+        {
+          "doc": "dort",
+          "id": "4.A9"
+        },
+        {
+          "doc": "westminster_larger",
+          "id": "81"
+        }
+      ]
+    },
+    {
+      "slug": "ley-de-dios",
+      "label": "La ley de Dios",
+      "refs": [
+        {
+          "doc": "westminster",
+          "id": "19.1"
+        },
+        {
+          "doc": "westminster",
+          "id": "19.5"
+        },
+        {
+          "doc": "heidelberg",
+          "id": "3"
+        },
+        {
+          "doc": "heidelberg",
+          "id": "91"
+        },
+        {
+          "doc": "heidelberg",
+          "id": "115"
+        },
+        {
+          "doc": "westminster_larger",
+          "id": "91"
+        },
+        {
+          "doc": "westminster_larger",
+          "id": "93"
+        },
+        {
+          "doc": "westminster_larger",
+          "id": "98"
+        },
+        {
+          "doc": "westminster_larger",
+          "id": "99"
+        },
+        {
+          "doc": "westminster_larger",
+          "id": "102"
+        },
+        {
+          "doc": "westminster_larger",
+          "id": "122"
+        },
+        {
+          "doc": "westminster_larger",
+          "id": "149"
+        },
+        {
+          "doc": "westminster_larger",
+          "id": "150"
+        },
+        {
+          "doc": "westminster_larger",
+          "id": "151"
+        },
+        {
+          "doc": "westminster_larger",
+          "id": "152"
+        },
+        {
+          "doc": "westminster_larger",
+          "id": "153"
+        }
+      ]
+    },
+    {
+      "slug": "primer-mandamiento",
+      "label": "1º mandamiento — Solo a Dios",
+      "refs": [
+        {
+          "doc": "westminster_larger",
+          "id": "103"
+        },
+        {
+          "doc": "westminster_larger",
+          "id": "104"
+        },
+        {
+          "doc": "westminster_larger",
+          "id": "105"
+        },
+        {
+          "doc": "westminster_larger",
+          "id": "106"
+        }
+      ]
+    },
+    {
+      "slug": "segundo-mandamiento",
+      "label": "2º mandamiento — Cómo adorar a Dios",
+      "refs": [
+        {
+          "doc": "westminster_larger",
+          "id": "107"
+        },
+        {
+          "doc": "westminster_larger",
+          "id": "108"
+        },
+        {
+          "doc": "westminster_larger",
+          "id": "109"
+        },
+        {
+          "doc": "westminster_larger",
+          "id": "110"
+        }
+      ]
+    },
+    {
+      "slug": "tercer-mandamiento",
+      "label": "3º mandamiento — El nombre de Dios",
+      "refs": [
+        {
+          "doc": "westminster_larger",
+          "id": "111"
+        },
+        {
+          "doc": "westminster_larger",
+          "id": "112"
+        },
+        {
+          "doc": "westminster_larger",
+          "id": "113"
+        },
+        {
+          "doc": "westminster_larger",
+          "id": "114"
+        }
+      ]
+    },
+    {
+      "slug": "cuarto-mandamiento",
+      "label": "4º mandamiento — El día de reposo",
+      "refs": [
+        {
+          "doc": "westminster_larger",
+          "id": "115"
+        },
+        {
+          "doc": "westminster_larger",
+          "id": "116"
+        },
+        {
+          "doc": "westminster_larger",
+          "id": "117"
+        },
+        {
+          "doc": "westminster_larger",
+          "id": "118"
+        },
+        {
+          "doc": "westminster_larger",
+          "id": "119"
+        },
+        {
+          "doc": "westminster_larger",
+          "id": "120"
+        },
+        {
+          "doc": "westminster_larger",
+          "id": "121"
+        }
+      ]
+    },
+    {
+      "slug": "quinto-mandamiento",
+      "label": "5º mandamiento — Autoridad y deberes mutuos",
+      "refs": [
+        {
+          "doc": "westminster_larger",
+          "id": "123"
+        },
+        {
+          "doc": "westminster_larger",
+          "id": "124"
+        },
+        {
+          "doc": "westminster_larger",
+          "id": "125"
+        },
+        {
+          "doc": "westminster_larger",
+          "id": "126"
+        },
+        {
+          "doc": "westminster_larger",
+          "id": "127"
+        },
+        {
+          "doc": "westminster_larger",
+          "id": "128"
+        },
+        {
+          "doc": "westminster_larger",
+          "id": "129"
+        },
+        {
+          "doc": "westminster_larger",
+          "id": "130"
+        },
+        {
+          "doc": "westminster_larger",
+          "id": "131"
+        },
+        {
+          "doc": "westminster_larger",
+          "id": "132"
+        },
+        {
+          "doc": "westminster_larger",
+          "id": "133"
+        }
+      ]
+    },
+    {
+      "slug": "sexto-mandamiento",
+      "label": "6º mandamiento — La vida",
+      "refs": [
+        {
+          "doc": "westminster_larger",
+          "id": "134"
+        },
+        {
+          "doc": "westminster_larger",
+          "id": "135"
+        },
+        {
+          "doc": "westminster_larger",
+          "id": "136"
+        }
+      ]
+    },
+    {
+      "slug": "septimo-mandamiento",
+      "label": "7º mandamiento — La pureza",
+      "refs": [
+        {
+          "doc": "westminster_larger",
+          "id": "137"
+        },
+        {
+          "doc": "westminster_larger",
+          "id": "138"
+        },
+        {
+          "doc": "westminster_larger",
+          "id": "139"
+        }
+      ]
+    },
+    {
+      "slug": "octavo-mandamiento",
+      "label": "8º mandamiento — La propiedad",
+      "refs": [
+        {
+          "doc": "westminster_larger",
+          "id": "140"
+        },
+        {
+          "doc": "westminster_larger",
+          "id": "141"
+        },
+        {
+          "doc": "westminster_larger",
+          "id": "142"
+        }
+      ]
+    },
+    {
+      "slug": "noveno-mandamiento",
+      "label": "9º mandamiento — La verdad",
+      "refs": [
+        {
+          "doc": "westminster_larger",
+          "id": "143"
+        },
+        {
+          "doc": "westminster_larger",
+          "id": "144"
+        },
+        {
+          "doc": "westminster_larger",
+          "id": "145"
+        }
+      ]
+    },
+    {
+      "slug": "decimo-mandamiento",
+      "label": "10º mandamiento — El contentamiento",
+      "refs": [
+        {
+          "doc": "westminster_larger",
+          "id": "146"
+        },
+        {
+          "doc": "westminster_larger",
+          "id": "147"
+        },
+        {
+          "doc": "westminster_larger",
+          "id": "148"
+        }
+      ]
+    },
+    {
+      "slug": "bautismo",
+      "label": "El bautismo",
+      "refs": [
+        {
+          "doc": "westminster",
+          "id": "28.1"
+        },
+        {
+          "doc": "heidelberg",
+          "id": "69"
+        },
+        {
+          "doc": "heidelberg",
+          "id": "71"
+        },
+        {
+          "doc": "heidelberg",
+          "id": "74"
+        },
+        {
+          "doc": "belgic",
+          "id": "34"
+        },
+        {
+          "doc": "westminster_larger",
+          "id": "165"
+        },
+        {
+          "doc": "westminster_larger",
+          "id": "166"
+        },
+        {
+          "doc": "westminster_larger",
+          "id": "167"
+        }
+      ]
+    },
+    {
+      "slug": "cena-del-senor",
+      "label": "La Cena del Señor",
+      "refs": [
+        {
+          "doc": "westminster",
+          "id": "29.1"
+        },
+        {
+          "doc": "heidelberg",
+          "id": "75"
+        },
+        {
+          "doc": "heidelberg",
+          "id": "77"
+        },
+        {
+          "doc": "heidelberg",
+          "id": "80"
+        },
+        {
+          "doc": "belgic",
+          "id": "35"
+        },
+        {
+          "doc": "westminster_larger",
+          "id": "168"
+        },
+        {
+          "doc": "westminster_larger",
+          "id": "170"
+        },
+        {
+          "doc": "westminster_larger",
+          "id": "171"
+        },
+        {
+          "doc": "westminster_larger",
+          "id": "174"
+        }
+      ]
+    },
+    {
+      "slug": "iglesia",
+      "label": "La iglesia",
+      "refs": [
+        {
+          "doc": "westminster",
+          "id": "25.1"
+        },
+        {
+          "doc": "heidelberg",
+          "id": "54"
+        },
+        {
+          "doc": "heidelberg",
+          "id": "83"
+        },
+        {
+          "doc": "heidelberg",
+          "id": "84"
+        },
+        {
+          "doc": "heidelberg",
+          "id": "85"
+        },
+        {
+          "doc": "belgic",
+          "id": "27"
+        },
+        {
+          "doc": "belgic",
+          "id": "28"
+        },
+        {
+          "doc": "belgic",
+          "id": "29"
+        },
+        {
+          "doc": "westminster_larger",
+          "id": "62"
+        },
+        {
+          "doc": "westminster_larger",
+          "id": "63"
+        },
+        {
+          "doc": "westminster_larger",
+          "id": "64"
+        },
+        {
+          "doc": "westminster_larger",
+          "id": "65"
+        }
+      ]
+    },
+    {
+      "slug": "estado-final-resurreccion",
+      "label": "El estado final, la resurrección y el juicio",
+      "refs": [
+        {
+          "doc": "westminster",
+          "id": "32.1"
+        },
+        {
+          "doc": "westminster",
+          "id": "33.1"
+        },
+        {
+          "doc": "westminster_larger",
+          "id": "86"
+        },
+        {
+          "doc": "westminster_larger",
+          "id": "87"
+        },
+        {
+          "doc": "westminster_larger",
+          "id": "89"
+        },
+        {
+          "doc": "westminster_larger",
+          "id": "90"
+        }
+      ]
+    }
+  ]
+}

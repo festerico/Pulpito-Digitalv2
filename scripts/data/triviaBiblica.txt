@@ -1,0 +1,258 @@
+// TriviaBiblica.jsx
+// Uso: <TriviaBiblica />
+//
+// Requiere un endpoint en tu backend: POST /api/trivia
+// que reciba { dificultad: string } y devuelva { preguntas: [...] }
+// Ver ejemplo de backend al final del archivo (comentado).
+
+import { useState } from "react";
+
+const DIFICULTADES = ["Fácil", "Intermedio", "Difícil"];
+const LETRAS = ["A", "B", "C", "D"];
+
+const C = {
+  bg:         "#0f1923",
+  card:       "#1a2636",
+  card2:      "#1e2d40",
+  accent:     "#c9a227",
+  accentDim:  "#c9a22733",
+  green:      "#2d6a4f",
+  greenLight: "#a8e6c1",
+  red:        "#c1121f",
+  redLight:   "#ffaaaa",
+  text:       "#e8e4d9",
+  muted:      "#7a8a99",
+  border:     "#2a3d52",
+};
+
+async function generarPreguntas(dificultad) {
+  const res = await fetch("/api/trivia", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ dificultad }),
+  });
+  if (!res.ok) throw new Error("Error del servidor");
+  const data = await res.json();
+  return data.preguntas;
+}
+
+export default function TriviaBiblica() {
+  const [screen,   setScreen]   = useState("inicio");
+  const [dif,      setDif]      = useState("Intermedio");
+  const [preguntas,setPreguntas]= useState([]);
+  const [idx,      setIdx]      = useState(0);
+  const [sel,      setSel]      = useState(null);
+  const [score,    setScore]    = useState(0);
+  const [historial,setHistorial]= useState([]);
+  const [error,    setError]    = useState(null);
+
+  const iniciar = async () => {
+    setScreen("cargando"); setError(null);
+    try {
+      const qs = await generarPreguntas(dif);
+      setPreguntas(qs); setIdx(0); setSel(null); setScore(0); setHistorial([]);
+      setScreen("jugando");
+    } catch {
+      setError("No se pudieron generar las preguntas. Intentá de nuevo.");
+      setScreen("inicio");
+    }
+  };
+
+  const elegir = (i) => {
+    if (sel !== null) return;
+    setSel(i);
+    const ok = i === preguntas[idx].correcta;
+    if (ok) setScore(s => s + 1);
+    setHistorial(h => [...h, { ok, sel: i, correcta: preguntas[idx].correcta }]);
+  };
+
+  const siguiente = () => {
+    if (idx + 1 >= preguntas.length) setScreen("resultado");
+    else { setIdx(i => i + 1); setSel(null); }
+  };
+
+  const q = preguntas[idx];
+
+  /* ── PANTALLA: INICIO ── */
+  if (screen === "inicio") return (
+    <div style={{ minHeight:"100vh", background:C.bg, display:"flex", alignItems:"center", justifyContent:"center", fontFamily:"Georgia, serif", padding:"20px" }}>
+      <div style={{ background:C.card, border:`1px solid ${C.border}`, borderRadius:"18px", padding:"40px 36px", maxWidth:"420px", width:"100%", textAlign:"center", boxShadow:"0 12px 40px rgba(0,0,0,0.5)" }}>
+        <div style={{ fontSize:"52px", marginBottom:"10px" }}>✝</div>
+        <h1 style={{ color:C.accent, fontSize:"26px", margin:"0 0 6px", letterSpacing:"1px" }}>Trivia Bíblica</h1>
+        <p style={{ color:C.muted, fontSize:"13px", margin:"0 0 32px" }}>Antiguo y Nuevo Testamento · 10 preguntas generadas por IA</p>
+
+        <p style={{ color:C.text, fontSize:"13px", marginBottom:"12px" }}>Nivel de dificultad</p>
+        <div style={{ display:"flex", gap:"8px", justifyContent:"center", marginBottom:"32px" }}>
+          {DIFICULTADES.map(d => (
+            <button key={d} onClick={() => setDif(d)} style={{
+              padding:"9px 18px", borderRadius:"8px", fontFamily:"Georgia, serif", fontSize:"13px", cursor:"pointer", transition:"all .2s",
+              border:`2px solid ${dif === d ? C.accent : C.border}`,
+              background: dif === d ? C.accentDim : "transparent",
+              color: dif === d ? C.accent : C.muted,
+            }}>{d}</button>
+          ))}
+        </div>
+
+        {error && <p style={{ color:C.redLight, fontSize:"13px", marginBottom:"16px" }}>{error}</p>}
+
+        <button onClick={iniciar} style={{
+          width:"100%", padding:"15px", background:C.accent, border:"none", borderRadius:"10px",
+          color:"#1a1000", fontWeight:"bold", fontSize:"16px", cursor:"pointer",
+          fontFamily:"Georgia, serif", letterSpacing:".5px",
+        }}>Comenzar partida</button>
+      </div>
+    </div>
+  );
+
+  /* ── PANTALLA: CARGANDO ── */
+  if (screen === "cargando") return (
+    <div style={{ minHeight:"100vh", background:C.bg, display:"flex", flexDirection:"column", alignItems:"center", justifyContent:"center", fontFamily:"Georgia, serif", gap:"18px" }}>
+      <style>{`@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}`}</style>
+      <div style={{ fontSize:"44px", animation:"pulse 1.5s ease-in-out infinite" }}>✝</div>
+      <p style={{ color:C.accent, fontSize:"17px", margin:0 }}>Preparando preguntas…</p>
+      <p style={{ color:C.muted,  fontSize:"13px", margin:0 }}>Nivel: {dif}</p>
+    </div>
+  );
+
+  /* ── PANTALLA: JUGANDO ── */
+  if (screen === "jugando" && q) {
+    const pct = (idx / preguntas.length) * 100;
+    return (
+      <div style={{ minHeight:"100vh", background:C.bg, display:"flex", alignItems:"center", justifyContent:"center", fontFamily:"Georgia, serif", padding:"20px" }}>
+        <div style={{ maxWidth:"540px", width:"100%" }}>
+
+          <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:"14px" }}>
+            <span style={{ color:C.muted,   fontSize:"13px" }}>Pregunta {idx + 1} / {preguntas.length}</span>
+            <span style={{ color:C.accent,  fontSize:"14px", fontWeight:"bold" }}>⭐ {score}</span>
+          </div>
+
+          <div style={{ height:"5px", background:C.card2, borderRadius:"3px", marginBottom:"26px" }}>
+            <div style={{ height:"100%", width:`${pct}%`, background:C.accent, borderRadius:"3px", transition:"width .4s" }} />
+          </div>
+
+          <div style={{ background:C.card, border:`1px solid ${C.border}`, borderRadius:"14px", padding:"26px 24px", marginBottom:"16px" }}>
+            <p style={{ color:C.text, fontSize:"16px", lineHeight:"1.7", margin:0 }}>{q.pregunta}</p>
+          </div>
+
+          <div style={{ display:"flex", flexDirection:"column", gap:"10px", marginBottom:"18px" }}>
+            {q.opciones.map((op, i) => {
+              let bg = C.card2, border = C.border, col = C.text;
+              if (sel !== null) {
+                if (i === q.correcta)              { bg = C.green+"55"; border = C.green; col = C.greenLight; }
+                else if (i === sel)                { bg = C.red+"33";   border = C.red;   col = C.redLight;   }
+              }
+              return (
+                <button key={i} onClick={() => elegir(i)} style={{
+                  padding:"14px 18px", background:bg, border:`1.5px solid ${border}`,
+                  borderRadius:"10px", color:col, cursor: sel === null ? "pointer" : "default",
+                  textAlign:"left", fontSize:"15px", fontFamily:"Georgia, serif", transition:"all .2s",
+                  display:"flex", alignItems:"center", gap:"12px",
+                }}>
+                  <span style={{ opacity:.5, fontWeight:"bold", minWidth:"18px" }}>{LETRAS[i]}.</span>
+                  <span>{op}</span>
+                  {sel !== null && i === q.correcta && <span style={{ marginLeft:"auto" }}>✓</span>}
+                  {sel !== null && i === sel && i !== q.correcta && <span style={{ marginLeft:"auto" }}>✗</span>}
+                </button>
+              );
+            })}
+          </div>
+
+          {sel !== null && (
+            <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", flexWrap:"wrap", gap:"10px" }}>
+              <span style={{ color:C.accent, fontSize:"13px", fontStyle:"italic" }}>📖 {q.referencia}</span>
+              <button onClick={siguiente} style={{
+                padding:"10px 26px", background:C.accent, border:"none", borderRadius:"8px",
+                color:"#1a1000", fontWeight:"bold", cursor:"pointer",
+                fontFamily:"Georgia, serif", fontSize:"14px",
+              }}>{idx + 1 >= preguntas.length ? "Ver resultado" : "Siguiente →"}</button>
+            </div>
+          )}
+        </div>
+      </div>
+    );
+  }
+
+  /* ── PANTALLA: RESULTADO ── */
+  if (screen === "resultado") {
+    const pct = Math.round((score / preguntas.length) * 100);
+    const [emoji, msg] =
+      pct >= 90 ? ["🏆", "¡Excelente! Conocés muy bien las Escrituras."] :
+      pct >= 70 ? ["⭐", "¡Muy bien! Seguí creciendo en el conocimiento de la Palabra."] :
+      pct >= 50 ? ["📖", "Buen intento. La Biblia siempre tiene más para darnos."] :
+                  ["✝",  "\"El principio de la sabiduría es el temor del Señor.\" Pr 9:10"];
+
+    return (
+      <div style={{ minHeight:"100vh", background:C.bg, display:"flex", alignItems:"center", justifyContent:"center", fontFamily:"Georgia, serif", padding:"20px" }}>
+        <div style={{ background:C.card, border:`1px solid ${C.border}`, borderRadius:"18px", padding:"40px 36px", maxWidth:"420px", width:"100%", textAlign:"center", boxShadow:"0 12px 40px rgba(0,0,0,0.5)" }}>
+          <div style={{ fontSize:"52px", marginBottom:"12px" }}>{emoji}</div>
+          <h2 style={{ color:C.accent, fontSize:"22px", margin:"0 0 16px" }}>Resultado final</h2>
+          <div style={{ fontSize:"52px", fontWeight:"bold", color:C.text, marginBottom:"8px" }}>
+            {score}<span style={{ fontSize:"22px", color:C.muted }}>/{preguntas.length}</span>
+          </div>
+          <div style={{ fontSize:"14px", color:C.muted, marginBottom:"16px" }}>Nivel {dif} · {pct}% correctas</div>
+
+          <div style={{ height:"8px", background:C.bg, borderRadius:"4px", margin:"0 0 20px" }}>
+            <div style={{ height:"100%", width:`${pct}%`, borderRadius:"4px", transition:"width .6s",
+              background: pct >= 70 ? C.green : pct >= 50 ? C.accent : C.red,
+            }} />
+          </div>
+
+          <p style={{ color:C.muted, fontSize:"14px", lineHeight:"1.6", marginBottom:"28px", fontStyle:"italic" }}>{msg}</p>
+
+          <div style={{ display:"flex", justifyContent:"center", gap:"6px", marginBottom:"28px", flexWrap:"wrap" }}>
+            {historial.map((h, i) => (
+              <div key={i} style={{ width:"28px", height:"28px", borderRadius:"50%", background: h.ok ? C.green : C.red, display:"flex", alignItems:"center", justifyContent:"center", fontSize:"13px" }}>
+                {h.ok ? "✓" : "✗"}
+              </div>
+            ))}
+          </div>
+
+          <div style={{ display:"flex", gap:"10px" }}>
+            <button onClick={() => setScreen("inicio")} style={{ flex:1, padding:"13px", background:"transparent", border:`1.5px solid ${C.border}`, borderRadius:"9px", color:C.muted, cursor:"pointer", fontFamily:"Georgia, serif", fontSize:"14px" }}>
+              Cambiar nivel
+            </button>
+            <button onClick={iniciar} style={{ flex:1, padding:"13px", background:C.accent, border:"none", borderRadius:"9px", color:"#1a1000", fontWeight:"bold", cursor:"pointer", fontFamily:"Georgia, serif", fontSize:"14px" }}>
+              Jugar de nuevo
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  return null;
+}
+
+// ─────────────────────────────────────────────────────────────
+// BACKEND REQUERIDO: POST /api/trivia
+// ─────────────────────────────────────────────────────────────
+//
+// Ejemplo con Express (Node.js):
+//
+// const Anthropic = require("@anthropic-ai/sdk");
+// const client = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY });
+//
+// app.post("/api/trivia", async (req, res) => {
+//   const { dificultad } = req.body;
+//   const desc = {
+//     "Fácil":       "preguntas básicas conocidas por cualquier creyente",
+//     "Intermedio":  "preguntas que requieren conocimiento bíblico moderado",
+//     "Difícil":     "preguntas detalladas que requieren estudio profundo",
+//   }[dificultad] || "";
+//
+//   const msg = await client.messages.create({
+//     model: "claude-opus-4-5",
+//     max_tokens: 1024,
+//     messages: [{
+//       role: "user",
+//       content: `Generá 10 preguntas de trivia bíblica (AT y NT), dificultad ${dificultad}: ${desc}.
+// Respondé ÚNICAMENTE con un array JSON válido, sin markdown ni texto extra. Formato:
+// [{"pregunta":"...","opciones":["A","B","C","D"],"correcta":0,"referencia":"Libro X:Y"}]
+// "correcta" es el índice 0-3 de la opción correcta.`,
+//     }],
+//   });
+//
+//   const text = msg.content.find(b => b.type === "text")?.text || "[]";
+//   const preguntas = JSON.parse(text.replace(/```json|```/g, "").trim());
+//   res.json({ preguntas });
+// });

@@ -1,0 +1,13 @@
+node_modules/
+dist/
+.vercel/
+coverage/
+*.log
+
+# Secretos: nunca al repo
+.env
+.env.*
+!.env.example
+
+# Fuentes pesadas de datos (se usan solo para regenerar los JSON de /public)
+scripts/data/sources/

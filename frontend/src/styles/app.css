@@ -1,0 +1,2172 @@
+/* Source Serif 4 (lectura: Biblia y sermón). Subset latin, variable, licencia OFL. */
+@font-face {
+  font-family: 'Source Serif 4'; font-style: normal; font-weight: 200 900; font-display: swap;
+  src: url('/fonts/source-serif-4-latin-wght-normal.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Source Serif 4'; font-style: italic; font-weight: 200 900; font-display: swap;
+  src: url('/fonts/source-serif-4-latin-wght-italic.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* Inter autoalojada (subset latin: cubre español). Licencia OFL en /public/fonts. */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('/fonts/inter-latin-wght-normal.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* =========================
+   VARIABLES — MODO NOCHE
+========================= */
+:root {
+  --bg-main:           #0d1117;
+  --bg-panel:          #111827;
+  --bg-hover:          #1c2736;
+  --bg-toolbar:        #0d1117;
+  --border:            #1f2937;
+  --border-subtle:     #161e2b;
+  --text:              #e2e8f0;
+  --text-muted:        #8b95a5;  /* 5,5:1 sobre paneles (antes #6b7280 = 3,5:1) */
+  --text-faint:        #7e8897;  /* 4,7:1 (antes #374151 = 1,8:1: era texto, no decoración) */
+  --line-strong:       #374151;
+  --accent:            #3b82f6;
+  --accent-hover:      #2563eb;
+  --danger:            #ef4444;
+  --btn-bg:            #161e2b;
+  --btn-border:        #1f2937;
+  --btn-hover:         #1c2736;
+  --verse-active-bg:   #1e3a5f;
+  --verse-active-text: #93c5fd;
+  --verse-active-num:  #3b82f6;
+  --analysis-bg:       #0d1117;
+  --tools-tab-bg:      #111827;
+  --tools-width:       300px;
+  --radius:            7px;
+  --font-sans:         'Inter', system-ui, -apple-system, sans-serif;
+  --font-serif:        'Source Serif 4', Georgia, 'Times New Roman', serif;
+
+  /* ── Tokens semánticos y escalas (Fase 4) ── */
+  --gold:              #c9a227;
+  --danger-soft:       #f87171;
+  --success:           #34d399;
+  --warning:           #fbbf24;
+  --accent-fill:       #2563eb;  /* fondo de botones con texto blanco: 5,2:1 */
+  --space-1: 4px;  --space-2: 8px;  --space-3: 12px;  --space-4: 16px;  --space-5: 24px;  --space-6: 32px;
+  --radius-sm: 5px;  --radius-md: 8px;  --radius-lg: 12px;
+  --shadow-1:          0 1px 2px rgba(0, 0, 0, 0.25);
+  --shadow-2:          0 8px 28px rgba(0, 0, 0, 0.35);
+  --shadow-3:          0 24px 64px rgba(0, 0, 0, 0.45);
+  --text-xs: 0.72rem;  --text-sm: 0.82rem;  --text-md: 0.95rem;  --text-lg: 1.15rem;  --text-xl: 1.5rem;
+
+  /* ── Escala de z-index centralizada ──────────────────────────────────────
+     Antes cada componente elegía su propio número (30, 40, 50, 100, 200,
+     900, 9000, 99997, 99998, 99999) sin ver qué más existía en la escala.
+     Así fue como la barra offline (99998) terminó tapando por completo el
+     lector de pantalla completa (9000) — nadie comparó los dos números
+     porque están a mil líneas de distancia en archivos distintos. Con esto
+     en un solo lugar, agregar un componente nuevo significa mirar esta
+     lista una vez, no adivinar.
+  */
+  --z-behind:         -1;     /* capas decorativas de fondo */
+  --z-panel-header:   10;     /* sub-encabezados sticky dentro de un panel con scroll propio */
+  --z-toolbar:        30;     /* toolbar del editor, banner de "sermón bloqueado" */
+  --z-header:         40;     /* header de mobile/tablet, paneles locales pequeños (bosquejo) */
+  --z-fab:            50;     /* botones flotantes de acción (scroll-to-top) */
+  --z-dropdown:        100;   /* menús desplegables cortos (traducción, pestañas de panel) */
+  --z-panel:          200;    /* paneles flotantes fijos (dictado, menús de opciones) */
+  --z-overlay:        500;    /* overlays locales de pantalla completa (selector de libros) */
+  --z-floating:       900;    /* paneles flotantes arrastrables (borrador, contexto) */
+  --z-modal:          1100;   /* diálogos modales (donación, comparación de traducciones) */
+  --z-fullscreen:     9000;   /* modo lectura en pantalla completa */
+  --z-popover:        9999;   /* popovers anidados (selector de color en modo presentación) */
+  --z-toast:          99997;  /* avisos temporales (sync, Biblias cacheadas) */
+  --z-toast-critical: 99998;  /* barra offline — siempre por encima de los toasts normales */
+  --z-presentation:   99999;  /* modo presentación en pantalla completa */
+}
+
+/* =========================
+   MODO DÍA
+========================= */
+body.light-mode {
+  --bg-main:           #d6cfbf;
+  --bg-panel:          #dbd4c4;
+  --bg-hover:          #ccc5b5;
+  --bg-toolbar:        #d6cfbf;
+  --border:            #cdc9c0;
+  --border-subtle:     #dedad2;
+  --text:              #2c2a26;
+  --text-muted:        #57534c;  /* 5,0:1 sobre el fondo crema (antes 3,6:1) */
+  --text-faint:        #5c5851;
+  --line-strong:       #a8a49c;
+  --gold:              #5e4505;  /* >=5:1 sobre crema, también sobre su tinte */
+  --danger-soft:       #991b1b;
+  --success:           #047857;
+  --warning:           #92400e;
+  --shadow-2:          0 8px 28px rgba(60, 50, 30, 0.18);
+  --shadow-3:          0 24px 64px rgba(60, 50, 30, 0.25);
+  --accent:            #2563eb;
+  --accent-hover:      #1d4ed8;
+  --btn-bg:            #ede9e1;
+  --btn-border:        #cdc9c0;
+  --btn-hover:         #dedad2;
+  --verse-active-bg:   #dce6f5;
+  --verse-active-text: #1d4ed8;
+  --verse-active-num:  #2563eb;
+  --analysis-bg:       #e8e4dc;
+  --tools-tab-bg:      #2563eb;
+}
+
+/* =========================
+   THEME TOGGLE — VIEW TRANSITIONS (polygon wipe)
+   Nota: el tema se marca con body.light-mode, pero los
+   pseudo-elementos ::view-transition-* sólo cuelgan de :root,
+   por eso usamos :root:has(body.light-mode) en vez de
+   body.light-mode directamente.
+========================= */
+::view-transition-group(root) {
+  animation-duration: 0.7s;
+  animation-timing-function: var(--expo-out);
+}
+
+::view-transition-old(root),
+:root:has(body.light-mode)::view-transition-old(root) {
+  animation: none;
+  animation-fill-mode: both;
+  z-index: var(--z-behind);
+}
+
+/* Pasando a modo día (dark -> light): wipe diagonal entrante */
+:root:has(body.light-mode)::view-transition-new(root) {
+  animation-name: theme-reveal-light;
+  animation-fill-mode: both;
+}
+
+/* Pasando a modo noche (light -> dark): wipe diagonal entrante */
+:root:not(:has(body.light-mode))::view-transition-new(root) {
+  animation-name: theme-reveal-dark;
+  animation-fill-mode: both;
+}
+
+@keyframes theme-reveal-dark {
+  from {
+    clip-path: polygon(50% -71%, -50% 71%, -50% 71%, 50% -71%);
+  }
+  to {
+    clip-path: polygon(50% -71%, -50% 71%, 50% 171%, 171% 50%);
+  }
+}
+
+@keyframes theme-reveal-light {
+  from {
+    clip-path: polygon(171% 50%, 50% 171%, 50% 171%, 171% 50%);
+  }
+  to {
+    clip-path: polygon(171% 50%, 50% 171%, -50% 71%, 50% -71%);
+  }
+}
+
+:root {
+  --expo-out: linear(
+    0 0%, 0.1684 2.66%, 0.3165 5.49%, 0.446 8.52%, 0.5581 11.78%,
+    0.6535 15.29%, 0.7341 19.11%, 0.8011 23.3%, 0.8557 27.93%,
+    0.8962 32.68%, 0.9283 38.01%, 0.9529 44.08%, 0.9711 51.14%,
+    0.9833 59.06%, 0.9915 68.74%, 1 100%
+  );
+}
+
+/* =========================
+   BASE
+========================= */
+*, *::before, *::after { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg-main);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  transition: background 0.2s, color 0.2s;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* =========================
+   ROOT LAYOUT
+========================= */
+.layout {
+  display: flex;
+  height: 100vh;
+  overflow: hidden;
+  position: relative;
+}
+
+.sidebar,
+.bible-panel,
+.editor,
+.tools-panel-inner {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  height: 100%;
+  overflow: hidden;
+}
+
+/* =========================
+   RESIZER
+========================= */
+.resizer {
+  width: 4px;
+  cursor: col-resize;
+  background: var(--border-subtle);
+  flex-shrink: 0;
+  transition: background 0.15s;
+}
+.resizer:hover { background: var(--accent); }
+
+/* =========================
+   SIDEBAR
+========================= */
+.sidebar {
+  background: var(--bg-panel);
+  border-right: 1px solid var(--border);
+  overflow-y: auto;
+  padding: 1rem 0.75rem;
+  flex-shrink: 0;
+}
+
+.sidebar-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.75rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.sidebar h1 {
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  margin: 0;
+  color: var(--text-muted);
+}
+
+.sidebar h2 {
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+  margin: 1rem 0 0.35rem 0.25rem;
+}
+
+.theme-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  background: var(--btn-bg) !important;
+  border: 1px solid var(--btn-border) !important;
+  border-radius: 6px;
+  padding: 0 !important;
+  color: var(--text-muted) !important;
+  cursor: pointer;
+  transition: color 0.15s, background 0.15s, border-color 0.15s;
+  flex-shrink: 0;
+}
+.theme-toggle:hover {
+  color: var(--text) !important;
+  background: var(--bg-hover) !important;
+  border-color: var(--accent) !important;
+}
+
+/* ── Botones de libro en sidebar desktop ──
+   El selector > (hijo directo) aplica solo a los <button> de la lista,
+   sin afectar los botones del .sidebar-header (theme-toggle, etc.)
+*/
+.sidebar > button {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 0.28rem 0.55rem;
+  background: var(--btn-bg);
+  border: 1px solid var(--btn-border);
+  border-radius: var(--radius);
+  color: var(--text-muted);
+  font-size: 0.82rem;
+  font-weight: 400;
+  cursor: pointer;
+  transition: background 0.12s, color 0.12s, border-color 0.12s;
+  margin-bottom: 2px;
+}
+.sidebar > button:hover {
+  background: var(--bg-hover);
+  border-color: var(--border);
+  color: var(--text);
+}
+.sidebar > button.active {
+  background: var(--verse-active-bg);
+  border-color: var(--accent);
+  color: var(--verse-active-text);
+  font-weight: 600;
+}
+
+/* Fallback por si .book-btn se usa en algún otro lugar */
+.book-btn {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 0.28rem 0.55rem;
+  background: var(--btn-bg);
+  border: 1px solid var(--btn-border);
+  border-radius: var(--radius);
+  color: var(--text-muted);
+  font-size: 0.82rem;
+  cursor: pointer;
+  transition: background 0.12s, color 0.12s, border-color 0.12s;
+  margin-bottom: 2px;
+}
+.book-btn:hover {
+  background: var(--bg-hover);
+  border-color: var(--border);
+  color: var(--text);
+}
+.book-btn.active {
+  background: var(--verse-active-bg);
+  border-color: var(--accent);
+  color: var(--verse-active-text);
+  font-weight: 600;
+}
+
+/* =========================
+   BIBLE PANEL
+========================= */
+.bible-panel {
+  background: var(--bg-panel);
+  border-right: 1px solid var(--border);
+  overflow-y: auto;
+  padding: 0;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.bible-panel-header {
+  padding: 0.6rem 0.75rem;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex-shrink: 0;
+  position: sticky;
+  top: 0;
+  background: var(--bg-panel);
+  z-index: var(--z-panel-header);
+}
+
+/* Selector de traducción */
+.translation-select {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+}
+
+.translation-btn {
+  padding: 0.25rem 0.45rem !important;
+  font-size: 0.7rem !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.04em;
+  border-radius: 5px !important;
+  border: 1px solid var(--btn-border) !important;
+  background: var(--btn-bg) !important;
+  color: var(--text-muted) !important;
+  cursor: pointer;
+  transition: all 0.15s;
+  flex: 1 1 auto;
+  min-width: 0;
+  text-align: center;
+  white-space: nowrap;
+}
+.translation-btn:hover {
+  color: var(--text) !important;
+  background: var(--bg-hover) !important;
+}
+.translation-btn.active {
+  background: var(--accent-fill) !important;
+  border-color: var(--accent) !important;
+  color: #fff !important;
+}
+
+/* Navegación capítulos */
+.chapter-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.chapter-title {
+  font-weight: 600;
+  font-size: 0.85rem;
+  flex: 1;
+  text-align: center;
+  color: var(--text);
+}
+
+.nav-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0 !important;
+  background: var(--btn-bg) !important;
+  border: 1px solid var(--btn-border) !important;
+  color: var(--text-muted) !important;
+  border-radius: 5px !important;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.nav-btn:hover:not(:disabled) {
+  background: var(--bg-hover) !important;
+  color: var(--text) !important;
+}
+.nav-btn:disabled { opacity: 0.25; cursor: not-allowed; }
+
+/* Controles de fuente */
+.font-size-controls {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.font-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 24px;
+  padding: 0 7px !important;
+  font-size: 0.7rem !important;
+  font-weight: 600 !important;
+  background: var(--btn-bg) !important;
+  border: 1px solid var(--btn-border) !important;
+  color: var(--text-muted) !important;
+  border-radius: 4px !important;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.font-btn:hover:not(:disabled) {
+  color: var(--text) !important;
+  background: var(--bg-hover) !important;
+}
+.font-btn:disabled { opacity: 0.25; cursor: not-allowed; }
+.font-btn.font-btn--highlight-active {
+  background: rgb(234,179,8) !important;
+  color: #000 !important;
+  border-color: rgb(200,150,0) !important;
+}
+
+.font-size-label {
+  font-size: 0.7rem;
+  color: var(--text-muted);
+  min-width: 28px;
+  text-align: center;
+}
+
+.bible-loading {
+  padding: 1.5rem 0.75rem;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  text-align: center;
+}
+
+.bible-error {
+  padding: 0.75rem;
+  font-size: 0.82rem;
+  color: var(--danger);
+  background: rgba(239, 68, 68, 0.08);
+  border-radius: var(--radius);
+  margin: 0.75rem;
+}
+
+/* =========================
+   VERSÍCULOS
+========================= */
+.verses-list {
+  padding: 0.5rem 0.6rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.verse {
+  position: relative; /* ancla las acciones flotantes (★ 🔗 📜 📖) */
+  display: flex;
+  gap: 8px;
+  padding: 0.45rem 0.5rem;
+  cursor: pointer;
+  border-radius: 5px;
+  line-height: 1.65;
+  transition: background 0.1s;
+  font-family: var(--font-serif);
+}
+
+.verse:hover { background: var(--bg-hover); }
+
+.verse.active {
+  background: var(--verse-active-bg);
+  color: var(--verse-active-text);
+}
+
+.verse-num {
+  font-family: var(--font-sans);
+  font-size: 0.65rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  min-width: 18px;
+  padding-top: 3px;
+  flex-shrink: 0;
+  text-align: right;
+}
+
+.verse.active .verse-num { color: var(--verse-active-num); }
+
+.verse-text { flex: 1; }
+
+/* =========================
+   EDITOR
+========================= */
+.editor-container {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
+.editor {
+  flex: 1;
+  background: var(--bg-main);
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.toolbar {
+  flex-shrink: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 3px;
+  padding: 0.5rem 0.65rem;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg-toolbar);
+}
+
+.toolbar-separator {
+  width: 1px;
+  height: 20px;
+  background: var(--border);
+  margin: 0 3px;
+  flex-shrink: 0;
+}
+
+/* Botones de toolbar */
+.tb-btn-label { display: none; }
+
+.tb-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 28px;
+  min-width: 28px;
+  padding: 0 6px;
+  background: transparent;
+  border: 1px solid transparent;
+  color: var(--text-muted);
+  border-radius: 5px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.12s;
+  gap: 5px;
+}
+.tb-btn:hover {
+  background: var(--bg-hover);
+  border-color: var(--btn-border);
+  color: var(--text);
+}
+.tb-btn.active {
+  background: var(--verse-active-bg);
+  border-color: var(--btn-border);
+  color: var(--verse-active-text);
+}
+.tb-btn.recording {
+  color: var(--danger);
+  outline: 2px solid rgba(239, 68, 68, 0.4);
+  border-radius: 6px;
+}
+
+/* "Insertar versículo" y los botones de "vista" (Leer/Bosquejo/Presentar/
+   Pantalla/Dictado) sí muestran su etiqueta: a diferencia del formato de
+   texto (negrita, títulos, listas), el ícono solo no alcanza para
+   diferenciarlos a simple vista. En mobile se vuelven a ocultar — ver
+   media query más abajo — para no saturar una barra angosta. */
+.btn-insert-verse .tb-btn-label,
+.tb-btn--labeled .tb-btn-label {
+  display: inline;
+}
+
+.tb-btn-dot {
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #22c55e;
+  box-shadow: 0 0 0 1.5px var(--bg-panel, #1a1a1a);
+  pointer-events: none;
+}
+
+/* Estilos de viñeta custom del editor de sermones (punto/guion/flecha/rombo).
+   No existe un list-style-type nativo para flecha o rombo, así que se saca
+   la viñeta del navegador (list-style: none) y se dibuja a mano con ::before,
+   indentado para que ocupe el mismo lugar que hubiera ocupado la viñeta real. */
+.ProseMirror ul[data-marker] {
+  list-style: none;
+  padding-left: 1.4em;
+}
+.ProseMirror ul[data-marker] > li {
+  position: relative;
+}
+.ProseMirror ul[data-marker] > li::before {
+  position: absolute;
+  left: -1.4em;
+  width: 1.2em;
+  text-align: center;
+}
+.ProseMirror ul[data-marker="dot"]     > li::before { content: '•'; }
+.ProseMirror ul[data-marker="dash"]    > li::before { content: '–'; }
+.ProseMirror ul[data-marker="arrow"]   > li::before { content: '→'; }
+.ProseMirror ul[data-marker="diamond"] > li::before { content: '◆'; }
+
+/* Estilo por punto: un li con su propio data-marker pisa el de su lista
+   (mayor especificidad, así no depende del orden de las reglas). */
+.ProseMirror ul[data-marker] > li[data-marker="dot"]::before     { content: '•'; }
+.ProseMirror ul[data-marker] > li[data-marker="dash"]::before    { content: '–'; }
+.ProseMirror ul[data-marker] > li[data-marker="arrow"]::before   { content: '→'; }
+.ProseMirror ul[data-marker] > li[data-marker="diamond"]::before { content: '◆'; }
+
+.font-size-select {
+  height: 28px;
+  background: var(--btn-bg);
+  border: 1px solid var(--btn-border);
+  color: var(--text);
+  padding: 0 0.4rem;
+  border-radius: 5px;
+  font-size: 0.78rem;
+  cursor: pointer;
+}
+
+.btn-insert-verse {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  height: 28px;
+  padding: 0 10px;
+  background: var(--accent-fill) !important;
+  border-color: var(--accent) !important;
+  color: #fff !important;
+  border-radius: 5px;
+  font-size: 0.78rem;
+  font-weight: 500;
+  max-width: 180px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.btn-insert-verse--disabled {
+  background: var(--btn-bg) !important;
+  border-color: var(--btn-border) !important;
+  color: var(--text-muted) !important;
+}
+
+.btn-danger {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  height: 28px;
+  padding: 0 8px;
+  background: transparent !important;
+  border: 1px solid transparent !important;
+  color: var(--text-muted) !important;
+  border-radius: 5px;
+  font-size: 0.78rem;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.btn-danger:hover {
+  background: rgba(239, 68, 68, 0.1) !important;
+  color: var(--danger) !important;
+  border-color: rgba(239, 68, 68, 0.2) !important;
+}
+
+.btn-new {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  height: 28px;
+  padding: 0 8px;
+  background: transparent !important;
+  border: 1px solid transparent !important;
+  color: #22c55e !important;
+  border-radius: 5px;
+  font-size: 0.78rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.btn-new:hover {
+  background: rgba(34, 197, 94, 0.1) !important;
+  border-color: rgba(34, 197, 94, 0.25) !important;
+}
+
+.editor-content,
+.editor-area {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.ProseMirror {
+  padding: 2.5rem 3rem;
+  max-width: 760px;
+  margin: 0 auto;
+  outline: none;
+  line-height: 1.8;
+  color: var(--text);
+  font-family: var(--font-serif);
+}
+
+.ProseMirror h1 {
+  font-family: var(--font-sans);
+  font-size: 1.5rem;
+  font-weight: 700;
+  margin-bottom: 1.5rem;
+  color: var(--text);
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 0.75rem;
+}
+
+.ProseMirror h2 {
+  font-family: var(--font-sans);
+  font-size: 1.1rem;
+  font-weight: 600;
+  margin-top: 1.5rem;
+  color: var(--text);
+}
+
+.ProseMirror blockquote {
+  border-left: 2px solid var(--accent);
+  padding: 0.5rem 0 0.5rem 1.25rem;
+  margin: 1rem 0;
+  color: var(--text-muted);
+  font-style: italic;
+}
+
+.ProseMirror p { margin: 0.5rem 0; }
+
+/* =========================
+   TOOLS PANEL
+========================= */
+.tools-wrapper {
+  position: relative;
+  display: flex;
+  flex-direction: row;
+  align-items: stretch;
+  flex-shrink: 0;
+  width: 0;
+  transition: width 0.28s cubic-bezier(0.4, 0, 0.2, 1);
+  overflow: visible;
+}
+
+.tools-wrapper--open { width: var(--tools-width); }
+
+.tools-tab {
+  position: absolute;
+  left: -36px;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: var(--z-dropdown);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  width: 36px;
+  padding: 14px 6px !important;
+  border-radius: 7px 0 0 7px !important;
+  border: 1px solid var(--border) !important;
+  border-right: none !important;
+  background: var(--bg-panel) !important;
+  color: var(--text-muted) !important;
+  cursor: pointer;
+  user-select: none;
+  transition: all 0.15s;
+  box-shadow: -2px 0 8px rgba(0,0,0,0.2);
+}
+.tools-tab:hover {
+  background: var(--bg-hover) !important;
+  color: var(--text) !important;
+}
+
+.tools-tab-icon { font-size: 0.9rem; writing-mode: horizontal-tb; }
+.tools-tab-label {
+  font-size: 0.62rem;
+  font-weight: 600;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  writing-mode: vertical-rl;
+  text-orientation: mixed;
+}
+.tools-tab-arrow { font-size: 0.7rem; writing-mode: horizontal-tb; opacity: 0.5; }
+
+.tools-panel-inner {
+  width: var(--tools-width);
+  background: var(--bg-panel);
+  border-left: 1px solid var(--border);
+  overflow-y: auto;
+  overflow-x: hidden;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+/* =========================
+   CONFESIONES/CATECISMOS — lector completo
+   (mismo mecanismo que TOOLS PANEL arriba, pestaña propia apilada encima)
+========================= */
+.confessions-wrapper {
+  position: relative;
+  display: flex;
+  flex-direction: row;
+  align-items: stretch;
+  flex-shrink: 0;
+  width: 0;
+  transition: width 0.28s cubic-bezier(0.4, 0, 0.2, 1);
+  overflow: visible;
+}
+
+.confessions-wrapper--open { width: var(--tools-width); }
+
+.confessions-tab {
+  position: absolute;
+  left: -36px;
+  top: calc(50% - 150px); /* apilada arriba de .tools-tab, con margen de sobra */
+  transform: translateY(-50%);
+  z-index: var(--z-dropdown);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  width: 36px;
+  padding: 14px 6px !important;
+  border-radius: 7px 0 0 7px !important;
+  border: 1px solid var(--border) !important;
+  border-right: none !important;
+  background: var(--bg-panel) !important;
+  color: var(--text-muted) !important;
+  cursor: pointer;
+  user-select: none;
+  transition: all 0.15s;
+  box-shadow: -2px 0 8px rgba(0,0,0,0.2);
+}
+.confessions-tab:hover {
+  background: var(--bg-hover) !important;
+  color: var(--text) !important;
+}
+
+.confessions-tab-icon { font-size: 0.9rem; writing-mode: horizontal-tb; }
+.confessions-tab-label {
+  font-size: 0.62rem;
+  font-weight: 600;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  writing-mode: vertical-rl;
+  text-orientation: mixed;
+}
+
+.confessions-panel-inner {
+  width: var(--tools-width);
+  background: var(--bg-panel);
+  border-left: 1px solid var(--border);
+  overflow-y: auto;
+  overflow-x: hidden;
+  flex-shrink: 0;
+  padding: 14px 12px;
+}
+.confessions-doc-btn {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 10px 12px;
+  margin-bottom: 6px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--btn-bg);
+  color: var(--text-main);
+  cursor: pointer;
+  font-size: 0.85rem;
+  transition: all 0.15s;
+}
+.confessions-doc-btn:hover {
+  background: var(--bg-hover);
+  border-color: var(--accent);
+}
+
+.tools-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 0.75rem;
+  height: 100%;
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+}
+
+.tools-section-label {
+  font-size: 0.65rem;
+  font-weight: 600;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  padding: 8px 2px 4px;
+  margin-top: 4px;
+}
+.tools-section-label:first-child { margin-top: 0; padding-top: 2px; }
+
+.tool-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px !important;
+  background: var(--btn-bg) !important;
+  border: 1px solid var(--btn-border) !important;
+  border-radius: var(--radius) !important;
+  color: var(--text) !important;
+  font-size: 0.82rem !important;
+  font-weight: 500 !important;
+  cursor: pointer !important;
+  transition: all 0.15s !important;
+  text-align: left;
+  width: 100%;
+}
+.tool-btn:hover:not(:disabled) {
+  background: var(--bg-hover) !important;
+  border-color: var(--border) !important;
+}
+.tool-btn:disabled { opacity: 0.4; cursor: not-allowed !important; }
+
+.tool-btn.primary {
+  background: var(--accent-fill) !important;
+  border-color: var(--accent) !important;
+  color: #fff !important;
+}
+.tool-btn.primary:hover:not(:disabled) {
+  background: var(--accent-hover) !important;
+  border-color: var(--accent-hover) !important;
+}
+
+.tool-btn svg { flex-shrink: 0; opacity: 0.75; }
+.tool-btn.primary svg { opacity: 0.9; }
+
+.analysis-box {
+  margin-top: 8px;
+  background: var(--analysis-bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.analysis-box-header {
+  padding: 6px 10px;
+  background: var(--bg-panel);
+  border-bottom: 1px solid var(--border);
+  font-size: 0.65rem;
+  font-weight: 600;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.analysis-box-close {
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  cursor: pointer;
+  font-size: 0.75rem;
+  padding: 0 2px;
+  line-height: 1;
+  transition: color 0.15s;
+  flex-shrink: 0;
+}
+.analysis-box-close:hover {
+  color: var(--text);
+}
+
+.analysis-box pre {
+  padding: 12px;
+  font-family: var(--font-serif);
+  font-size: 0.83rem;
+  line-height: 1.75;
+  color: var(--text);
+  white-space: pre-wrap;
+  overflow-y: auto;
+  flex: 1;
+  margin: 0;
+}
+
+/* =========================
+   EXEGESIS CANVAS
+========================= */
+.canvas-toolbar {
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  background: var(--bg-panel);
+  flex-shrink: 0;
+}
+
+.canvas-hint {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  font-style: italic;
+}
+
+.canvas-buttons {
+  display: flex;
+  gap: 6px;
+}
+
+.canvas-btn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px !important;
+  font-size: 0.8rem !important;
+  font-weight: 500 !important;
+  border-radius: 6px !important;
+  cursor: pointer !important;
+  transition: all 0.15s !important;
+  border: 1px solid var(--btn-border) !important;
+  background: var(--btn-bg) !important;
+  color: var(--text) !important;
+}
+.canvas-btn:hover { background: var(--bg-hover) !important; }
+.canvas-btn.canvas-btn-primary {
+  background: var(--accent-fill) !important;
+  border-color: var(--accent) !important;
+  color: #fff !important;
+}
+.canvas-btn.canvas-btn-primary:hover {
+  background: var(--accent-hover) !important;
+  border-color: var(--accent-hover) !important;
+}
+.canvas-btn.canvas-btn-close {
+  background: transparent !important;
+  border-color: transparent !important;
+  color: var(--text-muted) !important;
+}
+.canvas-btn.canvas-btn-close:hover {
+  background: var(--bg-hover) !important;
+  border-color: var(--btn-border) !important;
+  color: var(--text) !important;
+}
+
+/* =========================
+   SCROLLBARS
+========================= */
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb {
+  background: var(--btn-border);
+  border-radius: 2px;
+}
+
+/* Scrollbar visible para listas de resultados */
+.search-results-scroll::-webkit-scrollbar { width: 6px; }
+.search-results-scroll::-webkit-scrollbar-track { background: var(--bg-panel); border-radius: 3px; }
+.search-results-scroll::-webkit-scrollbar-thumb { background: var(--accent); border-radius: 3px; }
+.search-results-scroll::-webkit-scrollbar-thumb:hover { background: var(--accent-hover, var(--accent)); }
+
+/* =========================
+   SPINNER
+========================= */
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* =========================
+   BOTÓN FLOTANTE AYUDA (FAB)
+========================= */
+.help-fab {
+  position: fixed;
+  right: 18px;
+  bottom: 18px;
+  z-index: var(--z-floating);
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: none;
+  cursor: pointer;
+  background: var(--accent);
+  color: #fff;
+  font-size: 0.8rem;
+  font-weight: 800;
+  font-family: var(--font-sans);
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow:
+    0 2px 8px rgba(59, 130, 246, 0.45),
+    0 1px 2px rgba(0, 0, 0, 0.3);
+  transition: transform 0.15s, box-shadow 0.15s, background 0.15s;
+  user-select: none;
+}
+.help-fab:hover {
+  background: var(--accent-hover);
+  transform: scale(1.1);
+  box-shadow:
+    0 4px 18px rgba(59, 130, 246, 0.6),
+    0 2px 4px rgba(0, 0, 0, 0.3);
+}
+.help-fab:active { transform: scale(0.95); }
+body.light-mode .help-fab {
+  box-shadow:
+    0 2px 8px rgba(37, 99, 235, 0.3),
+    0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+/* =========================
+   MOBILE LAYOUT
+========================= */
+.mobile-layout {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  background: var(--bg-main);
+}
+
+.mobile-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.6rem 1rem;
+  background: var(--bg-panel);
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+
+.mobile-title {
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin: 0;
+}
+
+.mobile-content {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.mobile-content > * {
+  flex: 1;
+  min-height: 0;
+}
+
+.mobile-books {
+  overflow-y: auto;
+  padding: 0.75rem;
+  height: 100%;
+}
+
+.mobile-books-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  gap: 6px;
+}
+
+.mobile-book-btn {
+  padding: 0.5rem 0.4rem;
+  background: var(--btn-bg);
+  border: 1px solid var(--btn-border);
+  border-radius: var(--radius);
+  color: var(--text-muted);
+  font-size: 0.78rem;
+  font-weight: 400;
+  cursor: pointer;
+  text-align: center;
+  transition: background 0.12s, color 0.12s, border-color 0.12s;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.mobile-book-btn:hover {
+  background: var(--bg-hover);
+  border-color: var(--border);
+  color: var(--text);
+}
+.mobile-book-btn.active {
+  background: var(--verse-active-bg);
+  border-color: var(--accent);
+  color: var(--verse-active-text);
+  font-weight: 600;
+}
+
+/* Tab bar */
+.mobile-tabbar {
+  display: flex;
+  background: var(--bg-panel);
+  border-top: 1px solid var(--border);
+  flex-shrink: 0;
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+.mobile-tab {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  padding: 8px 4px;
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  font-size: 0.65rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: color 0.15s;
+  letter-spacing: 0.02em;
+}
+.mobile-tab.active { color: var(--accent); }
+.mobile-tab svg { flex-shrink: 0; }
+
+/* =========================
+   TABLET LAYOUT (640–1023px)
+========================= */
+.tablet-layout {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  background: var(--bg-main);
+}
+
+.tablet-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.5rem 1rem;
+  background: var(--bg-panel);
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+  gap: 12px;
+}
+
+.tablet-title {
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin: 0;
+  flex: 1;
+  text-align: center;
+}
+
+.tablet-books-btn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px !important;
+  background: var(--btn-bg) !important;
+  border: 1px solid var(--btn-border) !important;
+  border-radius: var(--radius) !important;
+  color: var(--text) !important;
+  font-size: 0.82rem !important;
+  font-weight: 500 !important;
+  cursor: pointer !important;
+  transition: all 0.15s !important;
+  max-width: 160px;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.tablet-books-btn span { overflow: hidden; text-overflow: ellipsis; }
+.tablet-books-btn:hover { background: var(--bg-hover) !important; }
+
+.tablet-tools-toggle {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px !important;
+  background: var(--btn-bg) !important;
+  border: 1px solid var(--btn-border) !important;
+  border-radius: var(--radius) !important;
+  color: var(--text-muted) !important;
+  font-size: 0.78rem !important;
+  font-weight: 500 !important;
+  cursor: pointer !important;
+  transition: all 0.15s !important;
+  white-space: nowrap;
+}
+.tablet-tools-toggle:hover {
+  color: var(--text) !important;
+  background: var(--bg-hover) !important;
+}
+
+.tablet-main {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  overflow: hidden;
+  position: relative;
+}
+
+.tablet-bible {
+  width: 300px;
+  flex-shrink: 0;
+  border-right: 1px solid var(--border);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.tablet-editor {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.tablet-books-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.55);
+  z-index: var(--z-overlay);
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-start;
+  padding: 60px 0 0 0;
+}
+
+.tablet-books-modal {
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  border-radius: 0 0 12px 0;
+  width: min(360px, 92vw);
+  max-height: 80vh;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 4px 4px 24px rgba(0, 0, 0, 0.4);
+}
+
+.tablet-books-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--border);
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  flex-shrink: 0;
+  position: sticky;
+  top: 0;
+  background: var(--bg-panel);
+  z-index: var(--z-panel-header);
+}
+.tablet-books-modal-header button {
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  cursor: pointer;
+  font-size: 16px;
+  padding: 0 4px;
+  transition: color 0.15s;
+}
+.tablet-books-modal-header button:hover { color: var(--text); }
+
+/* =========================
+   MEDIA QUERIES
+========================= */
+
+/* Tablet: toolbar scrolleable */
+@media (max-width: 1023px) {
+  .toolbar {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding: 0.4rem 0.5rem;
+    gap: 2px;
+    scrollbar-width: none;
+    position: sticky;
+    top: var(--offline-bar-height, 0px);
+    z-index: var(--z-toolbar);
+  }
+  .toolbar::-webkit-scrollbar { display: none; }
+  .btn-insert-verse { max-width: 140px; }
+  .ProseMirror { padding: 1.25rem 1rem; }
+}
+
+/* Mobile: botones compactos */
+@media (max-width: 767px) {
+  .ProseMirror { padding: 1.25rem 1rem; }
+  .tb-btn { min-width: 32px; padding: 0 5px; }
+  .tb-btn-label { display: none; }
+  .btn-insert-verse .tb-btn-label,
+  .tb-btn--labeled .tb-btn-label { display: none; }
+  .btn-insert-verse {
+    min-width: 32px;
+    max-width: 40px;
+    padding: 0 6px !important;
+  }
+  .btn-danger { min-width: 32px; padding: 0 6px !important; }
+}
+/* =========================
+   BARRA OFFLINE — empuja hacia abajo headers y toolbar
+========================= */
+.mobile-layout,
+.tablet-layout,
+.layout {
+  --offline-bar-height: 0px;
+}
+
+.mobile-header,
+.tablet-header {
+  position: sticky;
+  top: var(--offline-bar-height, 0px);
+  z-index: var(--z-header);
+  transition: top 0.2s ease;
+}
+
+.toolbar {
+  position: sticky;
+  top: var(--offline-bar-height, 0px);
+  z-index: var(--z-toolbar);
+  transition: top 0.2s ease;
+}
+
+
+/* .tools-panel ya tiene display:flex; flex-direction:column; height:100%  */
+/* solo necesitamos empujar la sección al fondo con margin-top: auto       */
+
+.donation-section {
+  margin-top: auto;
+  padding-top: 4px;
+  padding-bottom: 4px;
+}
+
+.donation-divider {
+  height: 1px;
+  background: var(--border);
+  margin: 10px 0 10px;
+}
+
+.donation-text {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  line-height: 1.5;
+  margin: 0 0 8px 0;
+  text-align: center;
+}
+
+.donation-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  padding: 7px 10px;
+  background: var(--btn-bg);
+  border: 1px solid var(--btn-border);
+  border-radius: var(--radius);
+  color: var(--text-muted);
+  font-size: 0.78rem;
+  font-weight: 500;
+  cursor: pointer;
+  text-decoration: none;
+  transition: all 0.15s;
+  box-sizing: border-box;
+}
+.donation-btn:hover {
+  background: var(--bg-hover);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.donation-verse {
+  font-size: 0.67rem;
+  color: var(--text-faint);
+  font-style: italic;
+  text-align: center;
+  margin: 8px 0 2px;
+  line-height: 1.4;
+}
+
+/* =========================
+   DONACIÓN — MODAL 60 DÍAS
+========================= */
+.donation-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: var(--z-modal);
+  padding: 1rem;
+}
+
+.donation-modal {
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  max-width: 340px;
+  width: 100%;
+  padding: 2rem 1.75rem 1.5rem;
+  box-shadow: 0 20px 48px rgba(0, 0, 0, 0.5);
+  text-align: center;
+}
+
+.donation-modal-icon {
+  font-size: 2.25rem;
+  margin-bottom: 0.75rem;
+}
+
+.donation-modal-title {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--text);
+  margin: 0 0 0.75rem;
+}
+
+.donation-modal-text {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  line-height: 1.6;
+  margin: 0 0 0.75rem;
+}
+
+.donation-modal-verse {
+  font-size: 0.75rem;
+  color: var(--text-faint);
+  font-style: italic;
+  margin: 0 0 1.25rem;
+  line-height: 1.4;
+}
+
+.donation-modal-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.donation-modal-btn-primary {
+  display: block;
+  padding: 10px;
+  background: var(--accent);
+  border: none;
+  border-radius: var(--radius);
+  color: #fff;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: none;
+  transition: background 0.15s;
+}
+.donation-modal-btn-primary:hover {
+  background: var(--accent-hover);
+}
+
+.donation-modal-btn-secondary {
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  font-size: 0.78rem;
+  padding: 6px;
+  cursor: pointer;
+  transition: color 0.15s;
+  font-family: var(--font-sans);
+}
+.donation-modal-btn-secondary:hover {
+  color: var(--text);
+}
+
+/* Ko-fi imagen oficial */
+.donation-kofi-link {
+  display: block;
+  width: 100%;
+}
+.donation-kofi-img {
+  width: 100%;
+  max-width: 220px;
+  height: auto;
+  display: block;
+  margin: 0 auto;
+  transition: opacity 0.15s, transform 0.15s;
+}
+.donation-kofi-img:hover {
+  opacity: 0.88;
+  transform: scale(1.02);
+}
+
+/* Mercado Pago botón */
+.donation-mp-link {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  margin-top: 6px;
+  padding: 8px 12px;
+  background: var(--btn-bg);
+  border: 1px solid var(--btn-border);
+  border-radius: var(--radius);
+  box-sizing: border-box;
+  transition: background 0.15s, border-color 0.15s;
+}
+.donation-mp-link:hover {
+  background: var(--bg-hover);
+  border-color: var(--border);
+}
+.donation-mp-img {
+  height: 28px;
+  width: auto;
+  display: block;
+}
+
+/* Aliases */
+.donation-aliases {
+  margin-top: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.donation-alias-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--bg-main);
+  border: 1px solid var(--btn-border);
+  border-radius: 6px;
+  padding: 5px 8px;
+}
+
+.donation-alias-label {
+  font-size: 0.65rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  flex-shrink: 0;
+  min-width: 28px;
+}
+
+.donation-alias-text {
+  flex: 1;
+  font-size: 0.75rem;
+  color: var(--text);
+  font-family: var(--font-sans);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.donation-alias-copy {
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  cursor: pointer;
+  font-size: 0.85rem;
+  padding: 2px 4px;
+  border-radius: 4px;
+  flex-shrink: 0;
+  transition: all 0.15s;
+  line-height: 1;
+}
+.donation-alias-copy:hover {
+  background: var(--bg-hover);
+  color: var(--accent);
+}
+
+
+/* =========================
+   COMPARACIÓN DE TRADUCCIONES
+========================= */
+.compare-btn {
+  font-size: 1rem !important;
+  padding: 0 6px !important;
+}
+.compare-btn--active {
+  color: var(--accent) !important;
+}
+.compare-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed !important;
+}
+
+.comparison-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: var(--z-modal);
+  padding: 1rem;
+}
+
+.comparison-modal {
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  width: 100%;
+  max-width: 520px;
+  max-height: 85vh;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 24px 56px rgba(0, 0, 0, 0.5);
+  overflow: hidden;
+}
+
+.comparison-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  padding: 1rem 1.25rem 0.75rem;
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+
+.comparison-title {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--text);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.comparison-ref {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--accent);
+  margin-top: 2px;
+}
+
+.comparison-close {
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  font-size: 1rem;
+  cursor: pointer;
+  padding: 2px 6px;
+  border-radius: 6px;
+  transition: all 0.15s;
+  flex-shrink: 0;
+}
+.comparison-close:hover {
+  background: var(--bg-hover);
+  color: var(--text);
+}
+
+.comparison-trans-selector {
+  display: flex;
+  gap: 5px;
+  padding: 0.75rem 1.25rem;
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+  flex-wrap: wrap;
+}
+
+.comparison-trans-btn {
+  padding: 3px 10px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  border-radius: 5px;
+  cursor: pointer;
+  background: var(--btn-bg);
+  border: 1px solid var(--btn-border);
+  color: var(--text-muted);
+  transition: all 0.15s;
+}
+.comparison-trans-btn.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+
+.comparison-results {
+  flex: 1;
+  overflow-y: auto;
+  padding: 0.5rem 0;
+  min-height: 0;
+}
+
+.comparison-loading {
+  padding: 2rem;
+  text-align: center;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+}
+
+.comparison-row {
+  padding: 0.75rem 1.25rem;
+  border-bottom: 1px solid var(--border);
+  transition: background 0.12s;
+}
+.comparison-row:last-child {
+  border-bottom: none;
+}
+.comparison-row:hover {
+  background: var(--bg-hover);
+}
+
+.comparison-trans-label {
+  font-size: 0.65rem;
+  font-weight: 700;
+  color: var(--accent);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin-bottom: 4px;
+}
+
+.comparison-verse-text {
+  font-size: 0.88rem;
+  color: var(--text);
+  line-height: 1.6;
+}
+
+.comparison-missing {
+  font-style: italic;
+  color: var(--text-faint);
+  font-size: 0.78rem;
+}
+
+.comparison-footer {
+  padding: 0.75rem 1.25rem;
+  border-top: 1px solid var(--border);
+  flex-shrink: 0;
+}
+
+.comparison-insert-btn {
+  width: 100%;
+  padding: 9px;
+  background: var(--accent);
+  border: none;
+  border-radius: var(--radius);
+  color: #fff;
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.comparison-insert-btn:hover:not(:disabled) {
+  background: var(--accent-hover);
+}
+.comparison-insert-btn:disabled {
+  opacity: 0.7;
+  cursor: default;
+}
+
+/* =========================
+   SIDEBAR COLAPSABLE
+   (espejo de tools-wrapper)
+========================= */
+.sidebar-wrapper {
+  position: relative;
+  display: flex;
+  flex-direction: row;
+  align-items: stretch;
+  flex-shrink: 0;
+  width: 36px;
+  transition: width 0.28s cubic-bezier(0.4, 0, 0.2, 1);
+  overflow: visible;
+}
+
+.sidebar-wrapper--open {
+  width: 220px;
+}
+
+/* Tab que sobresale a la derecha */
+.sidebar-tab {
+  position: absolute;
+  right: -24px;
+  top: 130px;
+  z-index: var(--z-dropdown);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  width: 24px;
+  padding: 10px 3px !important;
+  border-radius: 0 6px 6px 0 !important;
+  border: 1px solid var(--border) !important;
+  border-left: none !important;
+  background: var(--bg-panel) !important;
+  color: var(--text-muted) !important;
+  cursor: pointer;
+  user-select: none;
+  transition: all 0.15s;
+  box-shadow: 2px 0 6px rgba(0,0,0,0.15);
+}
+.sidebar-tab:hover {
+  background: var(--bg-hover) !important;
+  color: var(--text) !important;
+}
+.sidebar-tab-arrow {
+  font-size: 0.7rem;
+  writing-mode: horizontal-tb;
+  opacity: 0.5;
+}
+.sidebar-tab-label {
+  font-size: 0.58rem;
+  font-weight: 600;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  writing-mode: vertical-rl;
+  text-orientation: mixed;
+  transform: rotate(180deg);
+}
+
+/* Íconos visibles en la tira colapsada */
+.sidebar-icons {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 10px 0 10px;
+  gap: 4px;
+  width: 36px;
+  flex-shrink: 0;
+  border-right: 1px solid var(--border);
+  background: var(--bg-panel);
+  height: 100%;
+}
+.sidebar-wrapper--open .sidebar-icons {
+  display: none;
+}
+
+.sidebar-icon-btn {
+  width: 28px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  cursor: pointer;
+  border-radius: 6px;
+  font-size: 0.9rem;
+  transition: all 0.15s;
+  flex-shrink: 0;
+}
+.sidebar-icon-btn:hover {
+  background: var(--bg-hover);
+  color: var(--accent);
+}
+
+/* Panel expandido */
+.sidebar-inner {
+  width: 220px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s;
+  border-right: none;
+}
+.sidebar-wrapper--open .sidebar-inner {
+  opacity: 1;
+  pointer-events: all;
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   Accesibilidad y diálogos (Fase 3)
+   ══════════════════════════════════════════════════════════════════════════ */
+
+/* Foco visible para quien navega con teclado (el editor mantiene su propio estilo) */
+:focus-visible:not(.ProseMirror) {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+[role="dialog"]:focus,
+[role="alertdialog"]:focus {
+  outline: none;
+}
+
+/* Respeta "reducir movimiento" del sistema */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
+
+/* Confirmaciones */
+.pd-dialog-overlay {
+  position: fixed; inset: 0; z-index: 20000;
+  display: flex; align-items: center; justify-content: center;
+  padding: 20px; background: rgba(0, 0, 0, 0.6); backdrop-filter: blur(3px);
+}
+.pd-dialog {
+  width: 100%; max-width: 420px; padding: 1.25rem 1.25rem 1rem;
+  background: var(--bg-panel); color: var(--text);
+  border: 1px solid var(--border); border-radius: 12px;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.45);
+}
+.pd-dialog-text { margin: 0 0 1rem; font-size: 0.95rem; line-height: 1.5; }
+.pd-dialog-actions { display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; }
+
+.pd-btn {
+  padding: 8px 14px; border-radius: 8px; cursor: pointer; font: inherit; font-size: 0.85rem;
+  border: 1px solid var(--btn-border); background: transparent; color: var(--text);
+}
+.pd-btn:hover { background: var(--bg-hover); }
+.pd-btn--primary { background: var(--accent-fill); border-color: var(--accent-fill); color: #fff; }
+.pd-btn--primary:hover { background: var(--accent-hover); }
+.pd-btn--danger { background: #dc2626; border-color: #dc2626; color: #fff; }
+.pd-btn--danger:hover { background: #b91c1c; }
+.pd-btn--sm { padding: 5px 10px; font-size: 0.78rem; }
+
+/* Avisos */
+.pd-toasts {
+  position: fixed; left: 0; right: 0; z-index: 20001; pointer-events: none;
+  bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 0 12px;
+}
+.pd-toast {
+  pointer-events: auto; display: flex; align-items: center; gap: 10px;
+  max-width: min(520px, 100%); padding: 10px 12px 10px 14px;
+  background: var(--bg-panel); color: var(--text);
+  border: 1px solid var(--border); border-radius: 10px;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.35); font-size: 0.85rem; line-height: 1.4;
+}
+.pd-toast--error { border-color: var(--danger-soft); }
+.pd-toast--success { border-color: #34d399; }
+.pd-toast-text { flex: 1; }
+.pd-toast-close {
+  background: none; border: none; cursor: pointer; color: var(--text-muted); font-size: 0.85rem; padding: 2px 4px;
+}
+
+
+/* ══════════════════════════════════════════════════════════════════════════
+   Refinamiento visual (Fase 4b) — dorado sobrio sobre base oscura.
+   Un solo bloque: para volver atrás alcanza con borrarlo.
+   ══════════════════════════════════════════════════════════════════════════ */
+:root {
+  --ease:      cubic-bezier(0.2, 0.7, 0.2, 1);
+  --gold-soft: rgba(201, 162, 39, 0.13);
+  --gold-line: rgba(201, 162, 39, 0.40);
+  --hairline:  rgba(255, 255, 255, 0.06);
+}
+body.light-mode {
+  --gold-soft: rgba(110, 82, 7, 0.10);
+  --gold-line: rgba(110, 82, 7, 0.38);
+  --hairline:  rgba(0, 0, 0, 0.09);
+}
+
+/* Marca */
+.sidebar h1, .mobile-title, .tablet-title {
+  font-family: var(--font-serif);
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  color: var(--gold);
+}
+
+/* Selección y numeración: dorado en vez de azul (el azul queda para acciones) */
+.verse-num { color: var(--gold); font-weight: 600; }
+.book-btn.active { border-color: var(--gold-line); box-shadow: inset 2px 0 0 var(--gold); }
+.translation-btn.active {
+  background: var(--gold-soft) !important;
+  border-color: var(--gold-line) !important;
+  color: var(--gold) !important;
+}
+
+/* Sermón: jerarquía tipográfica de lectura */
+.ProseMirror { line-height: 1.8; }
+.ProseMirror h1 {
+  font-family: var(--font-serif); font-size: 1.9rem; font-weight: 600;
+  letter-spacing: -0.012em; line-height: 1.2;
+  border-bottom-color: var(--gold-line); padding-bottom: 0.9rem; margin-bottom: 1.75rem;
+}
+.ProseMirror h2 {
+  font-family: var(--font-serif); font-size: 1.28rem; font-weight: 600;
+  color: var(--gold); margin-top: 2rem;
+}
+.ProseMirror blockquote { border-left-color: var(--gold); }
+
+/* Superficies: divisores más finos, capas flotantes con halo sutil */
+.toolbar, .sidebar, .bible-panel { border-color: var(--hairline); }
+.pd-dialog, .pd-toast { box-shadow: var(--shadow-3), 0 0 0 1px var(--hairline); }
+
+/* Movimiento: una sola curva para toda la interfaz */
+.book-btn, .translation-btn, .tb-btn, .tool-btn, .verse, .theme-toggle, .sidebar-icon-btn {
+  transition-timing-function: var(--ease);
+}
+.book-btn:active, .tb-btn:active, .tool-btn:active { transform: translateY(0.5px); }
+@keyframes pd-fade { from { opacity: 0; } }
+@keyframes pd-rise { from { opacity: 0; transform: translateY(6px) scale(0.985); } }
+.pd-dialog-overlay { animation: pd-fade 0.16s var(--ease); }
+.pd-dialog, .pd-toast { animation: pd-rise 0.2s var(--ease); }
+
+/* Esqueletos de carga */
+.skeleton { position: relative; overflow: hidden; background: var(--bg-hover); border-radius: 6px; }
+.skeleton::after {
+  content: ''; position: absolute; inset: 0; transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.07), transparent);
+  animation: pd-shimmer 1.4s var(--ease) infinite;
+}
+body.light-mode .skeleton::after { background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.55), transparent); }
+@keyframes pd-shimmer { to { transform: translateX(100%); } }
