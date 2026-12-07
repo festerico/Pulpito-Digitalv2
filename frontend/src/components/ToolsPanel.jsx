@@ -4,6 +4,7 @@ import { runExegesis } from '../services/api'
 import { API_URL } from '../config'
 import { lazyComponent } from '../utils/lazyComponent'
 import ConfessionCheck from './ConfessionCheck'
+import ExegesisText from './ExegesisText'
 import { AliasRow, IconBibleSearch, IconBookmark, IconCanvas, IconLoader, IconPDF, IconSearch, IconSlides, IconTrivia, IconWord, KO_FI_URL, MP_URL } from './tools/shared.jsx'
 
 // Los sub-paneles pesados se descargan recién cuando el usuario los abre.
@@ -217,7 +218,7 @@ export default function ToolsPanel({ onOpenCanvas, selectedVerse, reference, tra
                 ? <div style={{ padding: '16px 12px', color: 'var(--text-muted)', fontSize: '13px', display: 'flex', alignItems: 'center', gap: 8 }}>
                     <IconLoader /> Analizando...
                   </div>
-                : <pre>{analysis}</pre>
+                : <ExegesisText text={analysis} className="analysis-box-text" />
               }
               {!loading && analysis && <ConfessionCheck text={analysis} />}
             </div>
@@ -256,7 +257,7 @@ export default function ToolsPanel({ onOpenCanvas, selectedVerse, reference, tra
             <div className="pd-analysis-body">
               {loading && !analysis
                 ? <div style={{ color: 'var(--text-muted)', display: 'flex', alignItems: 'center', gap: 8 }}><IconLoader /> Analizando...</div>
-                : <pre className="pd-analysis-text">{analysis}</pre>}
+                : <ExegesisText text={analysis} className="pd-analysis-text" />}
               {!loading && analysis && <ConfessionCheck text={analysis} />}
             </div>
           </div>
