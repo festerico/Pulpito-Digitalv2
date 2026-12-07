@@ -36,26 +36,26 @@ export function buildTriviaHTML(apiUrl, preloadedVerseTexts) {
 <title>Trivia Bíblica</title>
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
-body{background:#0f1923;color:#e8e4d9;font-family:Georgia,serif;min-height:100vh;display:flex;align-items:flex-start;justify-content:center;padding:20px}
+body{background:#0f1923;color:#e8e4d9;font-family:'Source Serif 4',Georgia,serif;min-height:100vh;display:flex;align-items:flex-start;justify-content:center;padding:20px}
 .card{background:#1a2636;border:1px solid #2a3d52;border-radius:18px;padding:36px 32px;max-width:480px;width:100%;text-align:center;box-shadow:0 12px 40px rgba(0,0,0,.5)}
 .card-wide{max-width:560px;width:100%;display:flex;flex-direction:column}.card-top{border-radius:18px 18px 0 0;overflow:hidden;border:1px solid #2a3d52;border-bottom:none;background:#1a2636}.card-body{background:#1a2636;border:1px solid #2a3d52;border-top:none;border-radius:0 0 18px 18px;padding:20px 28px 28px;box-shadow:0 12px 40px rgba(0,0,0,.5)}
 h1{color:#c9a227;font-size:24px;letter-spacing:1px;margin:10px 0 4px}
 .sub{color:#7a8a99;font-size:13px;margin-bottom:28px}
 .cross{font-size:48px;display:block;margin-bottom:6px}
 label{display:block;color:#e8e4d9;font-size:13px;margin-bottom:8px;text-align:left}
-select,input{width:100%;padding:10px 12px;background:#0f1923;border:1px solid #2a3d52;border-radius:8px;color:#e8e4d9;font-size:14px;font-family:Georgia,serif;margin-bottom:16px;outline:none}
+select,input{width:100%;padding:10px 12px;background:#0f1923;border:1px solid #2a3d52;border-radius:8px;color:#e8e4d9;font-size:14px;font-family:'Source Serif 4',Georgia,serif;margin-bottom:16px;outline:none}
 select:focus,input:focus{border-color:#c9a227}
 .btn-row{display:flex;gap:8px;justify-content:center;margin-bottom:24px;flex-wrap:wrap}.dif-row{display:flex;gap:8px;justify-content:center;margin-bottom:16px;flex-wrap:wrap}
-.btn-dif{padding:8px 16px;border-radius:8px;font-family:Georgia,serif;font-size:13px;cursor:pointer;transition:all .2s;border:2px solid #2a3d52;background:transparent;color:#7a8a99}
+.btn-dif{padding:8px 16px;border-radius:8px;font-family:'Source Serif 4',Georgia,serif;font-size:13px;cursor:pointer;transition:all .2s;border:2px solid #2a3d52;background:transparent;color:#7a8a99}
 .btn-dif.active{border-color:#c9a227;background:#c9a22733;color:#c9a227}
-.btn-primary{width:100%;padding:14px;background:#c9a227;border:none;border-radius:10px;color:#1a1000;font-weight:700;font-size:15px;cursor:pointer;font-family:Georgia,serif;letter-spacing:.5px;transition:opacity .15s}
+.btn-primary{width:100%;padding:14px;background:#c9a227;border:none;border-radius:10px;color:#1a1000;font-weight:700;font-size:15px;cursor:pointer;font-family:'Source Serif 4',Georgia,serif;letter-spacing:.5px;transition:opacity .15s}
 .btn-primary:hover{opacity:.9}
 .btn-primary:disabled{opacity:.5;cursor:not-allowed}
-.btn-secondary{flex:1;padding:12px;background:transparent;border:1.5px solid #2a3d52;border-radius:9px;color:#7a8a99;cursor:pointer;font-family:Georgia,serif;font-size:13px}
+.btn-secondary{flex:1;padding:12px;background:transparent;border:1.5px solid #2a3d52;border-radius:9px;color:#7a8a99;cursor:pointer;font-family:'Source Serif 4',Georgia,serif;font-size:13px}
 .progress-bar{height:5px;background:#1e2d40;border-radius:3px;margin-bottom:22px;overflow:hidden}
 .progress-fill{height:100%;background:#c9a227;border-radius:3px;transition:width .4s}
 .q-card{background:#1a2636;border:1px solid #2a3d52;border-radius:14px;padding:24px 20px;margin-bottom:14px;text-align:left;font-size:16px;line-height:1.7;color:#e8e4d9}
-.opt{padding:13px 16px;background:#1e2d40;border:1.5px solid #2a3d52;border-radius:10px;color:#e8e4d9;cursor:pointer;text-align:left;font-size:15px;font-family:Georgia,serif;transition:all .2s;display:flex;align-items:center;gap:12px;margin-bottom:8px;width:100%}
+.opt{padding:13px 16px;background:#1e2d40;border:1.5px solid #2a3d52;border-radius:10px;color:#e8e4d9;cursor:pointer;text-align:left;font-size:15px;font-family:'Source Serif 4',Georgia,serif;transition:all .2s;display:flex;align-items:center;gap:12px;margin-bottom:8px;width:100%}
 .opt:hover:not(:disabled){border-color:#c9a227;background:#c9a22720}
 .opt.correct{background:#2d6a4f55;border-color:#2d6a4f;color:#a8e6c1}
 .opt.wrong{background:#c1121f33;border-color:#c1121f;color:#ffaaaa}
@@ -90,7 +90,7 @@ select:focus,input:focus{border-color:#c9a227}
 
 /* ── Opciones stagger ── */
 @keyframes opt-in{0%{opacity:0;transform:translateX(-22px)}100%{opacity:1;transform:translateX(0)}}
-.opt{padding:13px 16px;background:#1e2d40;border:1.5px solid #2a3d52;border-radius:10px;color:#e8e4d9;cursor:pointer;text-align:left;font-size:15px;font-family:Georgia,serif;transition:border-color .2s,background .2s,transform .15s,box-shadow .2s;display:flex;align-items:center;gap:12px;margin-bottom:8px;width:100%;opacity:0;animation:opt-in .35s cubic-bezier(.22,1,.36,1) forwards}
+.opt{padding:13px 16px;background:#1e2d40;border:1.5px solid #2a3d52;border-radius:10px;color:#e8e4d9;cursor:pointer;text-align:left;font-size:15px;font-family:'Source Serif 4',Georgia,serif;transition:border-color .2s,background .2s,transform .15s,box-shadow .2s;display:flex;align-items:center;gap:12px;margin-bottom:8px;width:100%;opacity:0;animation:opt-in .35s cubic-bezier(.22,1,.36,1) forwards}
 .opt:hover:not(:disabled){border-color:#c9a227;background:#c9a22720;transform:translateX(4px);box-shadow:0 0 0 1px #c9a22744}
 .opt.correct{opacity:1;background:linear-gradient(135deg,#2d6a4f88,#1a4a3288);border-color:#2d6a4f;color:#a8e6c1;animation:correct-burst .5s cubic-bezier(.22,1,.36,1) forwards}
 .opt.wrong{opacity:1;background:linear-gradient(135deg,#c1121f55,#8b000044);border-color:#c1121f;color:#ffaaaa;animation:wrong-shake .4s ease forwards}
@@ -178,7 +178,7 @@ body.bg-correct{background:#0c1f0f}
 body.bg-wrong{background:#1f0c0c}
 body.bg-neutral{background:#0f1923}
 .genero-btns{display:flex;gap:12px;justify-content:center;margin:20px 0 8px}
-.genero-btn{flex:1;padding:18px 8px;background:#1e2d40;border:2.5px solid #2a3d52;border-radius:14px;cursor:pointer;font-size:13px;color:#e8e4d9;font-family:Georgia,serif;transition:all .2s;text-align:center;line-height:1.5}
+.genero-btn{flex:1;padding:18px 8px;background:#1e2d40;border:2.5px solid #2a3d52;border-radius:14px;cursor:pointer;font-size:13px;color:#e8e4d9;font-family:'Source Serif 4',Georgia,serif;transition:all .2s;text-align:center;line-height:1.5}
 .genero-btn:hover{border-color:#c9a227;background:#c9a22715}
 .genero-btn.active{border-color:#c9a227;background:#c9a22720}
 .g-icon{font-size:40px;display:block;margin-bottom:8px}
@@ -188,6 +188,44 @@ body.bg-neutral{background:#0f1923}
 @keyframes shake-char{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-4px)}40%,80%{transform:translateX(4px)}}
 @keyframes heaven-glow{0%,100%{opacity:.5}50%{opacity:1}}
 @keyframes correct-flash{0%{filter:brightness(2) drop-shadow(0 0 6px #c9a227)}100%{filter:none}}
+
+/* ── v1.7: pulido visual, accesibilidad y proyección ── */
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+body{background-image:radial-gradient(900px 480px at 50% -80px,rgba(201,162,39,.10),transparent 70%)}
+.cross{animation:cross-breathe 4.5s ease-in-out infinite}
+@keyframes cross-breathe{0%,100%{text-shadow:0 0 16px rgba(201,162,39,.2)}50%{text-shadow:0 0 38px rgba(201,162,39,.7)}}
+.btn-primary{position:relative;overflow:hidden;box-shadow:0 6px 22px rgba(201,162,39,.25);transition:transform .15s,box-shadow .2s,opacity .2s}
+.btn-primary:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 10px 28px rgba(201,162,39,.38)}
+.btn-primary:active:not(:disabled){transform:translateY(1px) scale(.99)}
+.btn-primary::after{content:'';position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.35),transparent);transform:skewX(-20deg);animation:btn-sheen 3.8s ease-in-out infinite;pointer-events:none}
+@keyframes btn-sheen{0%,60%{left:-60%}100%{left:130%}}
+.btn-dif:hover{transform:translateY(-1px)}
+.progress-fill{background:linear-gradient(90deg,#a8821a,#f0c040);box-shadow:0 0 10px rgba(240,192,64,.55)}
+.q-card{border-left:3px solid #c9a227;box-shadow:0 8px 24px rgba(0,0,0,.25),inset 0 0 40px rgba(201,162,39,.04)}
+.opt{transition:transform .15s,border-color .2s,background .2s,box-shadow .2s}
+.opt:hover:not(:disabled){transform:translateX(4px);box-shadow:0 4px 16px rgba(201,162,39,.14)}
+.opt:active:not(:disabled){transform:scale(.99)}
+.opt-letter{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;min-width:26px;border-radius:50%;background:rgba(201,162,39,.14);color:#c9a227;opacity:1;font-size:13px}
+.opt.correct .opt-letter{background:#2d6a4f;color:#d8f5e3}
+.opt.wrong .opt-letter{background:#c1121f;color:#ffe3e3}
+.opt.correct{box-shadow:0 0 0 1px #2d6a4f,0 0 26px rgba(45,106,79,.45)}
+.hist-dot{animation:opt-in .4s both;animation-delay:calc(var(--i,0)*.07s)}
+.keys-hint{margin-top:14px;text-align:center;font-size:11px;color:#6b7b8b;letter-spacing:.3px}
+.keys-hint kbd{font-family:inherit;border:1px solid #2a3d52;border-bottom-width:2px;border-radius:5px;padding:0 5px;color:#8a9aaa}
+@media (hover:none){.keys-hint{display:none}}
+#pd-chrome{position:fixed;top:10px;right:10px;display:flex;gap:6px;z-index:50}
+#pd-chrome button{width:36px;height:36px;border-radius:50%;border:1px solid #2a3d52;background:rgba(15,25,35,.85);color:#e8e4d9;cursor:pointer;font-size:16px;transition:border-color .2s,transform .15s}
+#pd-chrome button:hover{border-color:#c9a227;transform:scale(1.06)}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid #f0c040;outline-offset:2px}
+/* Pantallas anchas (TV, proyector): tarjeta ancha y opciones en 2 columnas */
+@media (min-width:1240px) and (min-aspect-ratio:3/2){
+.card-quiz{width:1180px;max-width:none}
+.card-quiz .card-body{display:grid;grid-template-columns:1fr 1fr;column-gap:14px}
+.card-quiz .card-body > :not(.opt){grid-column:1 / -1}
+.card-quiz .q-card{font-size:20px;padding:26px 24px}
+.card-quiz .landscape-wrap{height:190px}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 </style>
 </head>
 <body>
@@ -195,12 +233,48 @@ body.bg-neutral{background:#0f1923}
 <div id="app"></div>
 <script>
 const API_URL   = ${JSON.stringify(apiUrl || '')} || window.location.origin
+
+// ── Esta ventana no tiene sesión ni la Biblia: se las pide a la app que la abrió ──
+function askOpener(msg, replyType, ms) {
+  return new Promise(function (resolve) {
+    if (!window.opener) return resolve(null)
+    var id = Math.random().toString(36).slice(2)
+    var timer = setTimeout(function () { window.removeEventListener('message', onMsg); resolve(null) }, ms)
+    function onMsg(e) {
+      var d = e.data
+      if (e.origin !== window.location.origin || !d || d.type !== replyType || d.id !== id) return
+      clearTimeout(timer); window.removeEventListener('message', onMsg); resolve(d)
+    }
+    window.addEventListener('message', onMsg)
+    window.opener.postMessage(Object.assign({}, msg, { id: id }), window.location.origin)
+  })
+}
+var AUTH_TOKEN = null
+async function apiFetch(url, init) {
+  init = init || {}
+  async function send(force) {
+    if (!AUTH_TOKEN || force) {
+      var r = await askOpener({ type: 'pd-need-token', force: !!force }, 'pd-token', 5000)
+      AUTH_TOKEN = (r && r.token) || null
+    }
+    var headers = Object.assign({}, init.headers || {})
+    if (AUTH_TOKEN) headers['Authorization'] = 'Bearer ' + AUTH_TOKEN
+    return fetch(url, Object.assign({}, init, { headers: headers }))
+  }
+  var res = await send(false)
+  return res.status === 401 ? send(true) : res
+}
+async function requestVerse(ref) {
+  var r = await askOpener({ type: 'pd-verse', ref: ref }, 'pd-verse-result', 5000)
+  return r ? (r.text || null) : null
+}
 const TEMAS     = ${temas}
 const DIFS      = ${difs}
 const LETRAS    = ['A','B','C','D']
 
 // ── Partículas de fondo ──────────────────────────────────────────────────────
 function initParticles() {
+  if (REDUCED) return
   const container = document.getElementById('particles')
   if (!container) return
   const symbols = ['✦','✧','·','•','⊕','✝','◇','○']
@@ -221,6 +295,126 @@ function initParticles() {
   }
 }
 
+
+// ── v1.7: preferencias, teclado, sonido, pantalla grande y accesibilidad ─────
+const REDUCED = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+let MUTED = false
+try { MUTED = localStorage.getItem('trivia-muted') === '1' } catch (e) {}
+let _lastAnnounced = ''
+
+function announce(text) {
+  const el = document.getElementById('sr-live')
+  if (!el) return
+  el.textContent = ''
+  setTimeout(function () { el.textContent = text }, 60)
+}
+
+function toggleMute() {
+  MUTED = !MUTED
+  try { localStorage.setItem('trivia-muted', MUTED ? '1' : '0') } catch (e) {}
+  paintMute()
+}
+function paintMute() {
+  const b = document.getElementById('pd-mute')
+  if (!b) return
+  b.textContent = MUTED ? '🔇' : '🔊'
+  b.setAttribute('aria-pressed', MUTED ? 'true' : 'false')
+  b.setAttribute('aria-label', MUTED ? 'Activar sonido (M)' : 'Silenciar sonido (M)')
+  b.title = b.getAttribute('aria-label')
+}
+
+function toggleFullscreen() {
+  if (document.fullscreenElement) document.exitFullscreen()
+  else if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(function () {})
+}
+
+// En pantallas grandes (TV, proyector) la tarjeta se agranda; en la ventana chica no cambia.
+function fitScale() {
+  const app = document.getElementById('app')
+  if (!app) return
+  const wide = state.screen === 'jugando' && window.innerWidth >= 1240 && window.innerWidth / window.innerHeight >= 1.5
+  const refW = wide ? 1240 : 760, refH = wide ? 800 : 860
+  const s = Math.max(1, Math.min(2.2, Math.min(window.innerWidth / refW, window.innerHeight / refH)))
+  app.style.zoom = String(s)
+}
+
+function countUpScore() {
+  const el = document.querySelector('.score-big')
+  if (!el || !el.firstChild || el.firstChild.nodeType !== 3) return
+  const target = state.score, t0 = performance.now(), dur = 700
+  el.firstChild.nodeValue = '0'
+  function step(now) {
+    const p = Math.min(1, (now - t0) / dur)
+    el.firstChild.nodeValue = String(Math.round(target * (1 - Math.pow(1 - p, 3))))
+    if (p < 1) requestAnimationFrame(step)
+  }
+  requestAnimationFrame(step)
+}
+
+function afterRender() {
+  document.querySelectorAll('.landscape-wrap, #particles').forEach(function (el) { el.setAttribute('aria-hidden', 'true') })
+  fitScale()
+  if (state.screen === 'jugando') {
+    const q = state.preguntas[state.idx]
+    if (q && state.sel === null && _lastAnnounced !== 'q' + state.idx) {
+      _lastAnnounced = 'q' + state.idx
+      announce('Pregunta ' + (state.idx + 1) + ' de ' + state.preguntas.length + '. ' + q.pregunta + ' ' +
+        q.opciones.map(function (o, i) { return LETRAS[i] + ': ' + o }).join('. '))
+    }
+    const body = document.querySelector('.card-body')
+    if (body && !body.querySelector('.keys-hint')) {
+      const h = document.createElement('div')
+      h.className = 'keys-hint'
+      h.innerHTML = '<kbd>A</kbd>–<kbd>D</kbd> responder · <kbd>Espacio</kbd> siguiente · <kbd>M</kbd> sonido · <kbd>F</kbd> pantalla completa'
+      body.appendChild(h)
+    }
+  } else if (state.screen === 'resultado' && !REDUCED) {
+    countUpScore()
+  }
+}
+
+function initChrome() {
+  const font = document.createElement('style')
+  font.textContent = "@font-face{font-family:'Source Serif 4';font-style:normal;font-weight:200 900;font-display:swap;src:url('" + window.location.origin + "/fonts/source-serif-4-latin-wght-normal.woff2') format('woff2')}" +
+    "@font-face{font-family:'Source Serif 4';font-style:italic;font-weight:200 900;font-display:swap;src:url('" + window.location.origin + "/fonts/source-serif-4-latin-wght-italic.woff2') format('woff2')}"
+  document.head.appendChild(font)
+
+  const live = document.createElement('div')
+  live.id = 'sr-live'; live.className = 'sr-only'
+  live.setAttribute('aria-live', 'polite'); live.setAttribute('role', 'status')
+  document.body.appendChild(live)
+
+  const bar = document.createElement('div')
+  bar.id = 'pd-chrome'
+  bar.innerHTML = '<button id="pd-mute" type="button"></button><button id="pd-full" type="button" aria-label="Pantalla completa (F)" title="Pantalla completa (F)">⛶</button>'
+  document.body.appendChild(bar)
+  document.getElementById('pd-mute').onclick = toggleMute
+  document.getElementById('pd-full').onclick = toggleFullscreen
+  paintMute()
+
+  window.addEventListener('resize', fitScale)
+  fitScale()
+
+  document.addEventListener('keydown', function (e) {
+    if (e.ctrlKey || e.metaKey || e.altKey) return
+    const tag = (e.target && e.target.tagName) || ''
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return
+    const k = e.key
+    if (k === 'm' || k === 'M') { toggleMute(); return }
+    if (k === 'f' || k === 'F') { toggleFullscreen(); return }
+    if (state.screen !== 'jugando') return
+    const q = state.preguntas[state.idx]
+    if (!q) return
+    if (state.sel === null) {
+      let i = k.length === 1 ? 'abcd'.indexOf(k.toLowerCase()) : -1
+      if (i < 0 && /^[1-4]$/.test(k)) i = Number(k) - 1
+      if (i >= 0 && i < q.opciones.length) { e.preventDefault(); elegir(i) }
+    } else if (k === ' ' || k === 'Enter' || k === 'ArrowRight') {
+      e.preventDefault(); siguiente()
+    }
+  })
+}
+
 // ── Motor de sonido Web Audio ────────────────────────────────────────────────
 let _audioCtx = null
 function getAudioCtx() {
@@ -228,6 +422,7 @@ function getAudioCtx() {
   return _audioCtx
 }
 function playTone(freq, type, duration, gain = 0.18) {
+  if (MUTED) return
   try {
     const ctx  = getAudioCtx()
     const osc  = ctx.createOscillator()
@@ -279,6 +474,7 @@ function startTimer() {
       clearInterval(_timerInterval)
       // Tiempo agotado: marcar como incorrecta
       const correcta = state.preguntas[state.idx].correcta
+      showScoreFloat(window.innerWidth / 2 - 80, window.innerHeight / 2 - 60, '⏰ ¡Se acabó el tiempo!', '#f87171')
       elegir(correcta === 0 ? 1 : 0) // elige una incorrecta para penalizar
     }
   }, 1000)
@@ -302,6 +498,7 @@ function setBgMood(mood) {
 
 // ── Confeti al responder correcto ────────────────────────────────────────────
 function launchConfetti() {
+  if (REDUCED) return
   const colors = ['#c9a227','#f0c040','#a8e6c1','#fff','#e8e4d9','#2d6a4f']
   const shapes = ['●','■','▲','★','✦']
   for (let i = 0; i < 28; i++) {
@@ -431,6 +628,8 @@ function elegir(i) {
     requestVerseTexts()
   }
   const ok = i === state.preguntas[state.idx].correcta
+  { const _q = state.preguntas[state.idx]
+    announce(ok ? 'Correcto.' : 'Incorrecto. La respuesta correcta era ' + LETRAS[_q.correcta] + ': ' + _q.opciones[_q.correcta] + '.') }
   // En modo turno: acumular score por jugador
   if (state.modo === 'turno' && state.jugadores.length > 0) {
     const jugadores = state.jugadores.map((j, ji) => {
@@ -457,6 +656,7 @@ function elegir(i) {
     state.streak = (state.streak || 0) + 1
     showScoreFloat(window.innerWidth / 2 - 20, window.innerHeight / 2 - 60, '+1', '#a8e6c1')
     if (state.streak >= 3) showScoreFloat(window.innerWidth / 2 - 30, window.innerHeight / 2 - 90, '🔥×' + state.streak, '#f0c040')
+    if (state.streak === 5) showScoreFloat(window.innerWidth / 2 - 70, window.innerHeight / 2 - 130, '🔥 ¡Imparable!', '#ff8c00')
   }
   if (!ok) {
     state.streak = 0
@@ -481,20 +681,12 @@ function siguiente() {
   }
 }
 
-// ── Pedir textos de versículos al parent React ────────────────────────────────
-// La trivia corre en blob URL — no puede hacer fetch. Le pide al opener los textos.
+// ── Pedir textos de versículos a la app (se leen de la Biblia local) ──────────
 async function requestVerseTexts() {
   if (!state.preguntas || state.preguntas.length === 0) return
   try {
     const results = await Promise.all(
-      state.preguntas.map(async (q, idx) => {
-        try {
-          const res = await apiFetch(API_URL + '/api/verse?ref=' + encodeURIComponent(q.referencia))
-          if (!res.ok) return [idx, null]
-          const data = await res.json()
-          return [idx, data.text || null]
-        } catch { return [idx, null] }
-      })
+      state.preguntas.map(async (q, idx) => [idx, await requestVerse(q.referencia)])
     )
     const texts = {}
     results.forEach(([idx, text]) => { if (text) texts[idx] = text })
@@ -503,8 +695,6 @@ async function requestVerseTexts() {
   } catch(e) { console.warn('[trivia] requestVerseTexts failed', e) }
 }
 
-// verse texts loaded via /api/verse fetch
-
 function render() {
   // Preservar posición de scroll del contenedor de revisión antes de re-renderizar
   const scrollEl = document.getElementById('revision-scroll')
@@ -512,6 +702,7 @@ function render() {
 
   document.getElementById('app').innerHTML = html()
   bindEvents()
+  afterRender()
 
   // Restaurar scroll después del render
   if (savedScroll > 0) {
@@ -643,7 +834,7 @@ function renderLandscape(score) {
       style="animation:star-twinkle \${1.5 + si*.4}s ease-in-out infinite;animation-delay:\${si*.25}s"/>
   \`).join('')
 
-  return \`<svg viewBox="0 0 500 110" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" style="display:block;width:100%;height:100%">
+  return \`<svg viewBox="0 0 500 110" preserveAspectRatio="xMidYMax slice" xmlns="http://www.w3.org/2000/svg" style="display:block;width:100%;height:100%">
     <defs>
       <linearGradient id="skyG" x1="0" x2="1">
         <stop offset="0%" stop-color="#070d1a"/>
@@ -882,7 +1073,7 @@ function htmlRevision() {
           <span style="color:#c9a227;font-weight:700;font-size:15px;min-width:24px;flex-shrink:0">\${idx+1}.</span>
           <p style="color:#e8e4d9;font-size:14px;line-height:1.6;margin:0">\${q.pregunta}</p>
         </div>
-        <button onclick="regenerarPregunta(\${idx})" \${isRegen?'disabled':''} style="flex-shrink:0;padding:5px 10px;background:transparent;border:1.5px solid #2a3d52;border-radius:7px;color:#7a8a99;font-size:12px;cursor:\${isRegen?'not-allowed':'pointer'};font-family:Georgia,serif;white-space:nowrap;transition:all .2s" onmouseover="this.style.borderColor='#c9a227';this.style.color='#c9a227'" onmouseout="this.style.borderColor='#2a3d52';this.style.color='#7a8a99'">
+        <button onclick="regenerarPregunta(\${idx})" \${isRegen?'disabled':''} style="flex-shrink:0;padding:5px 10px;background:transparent;border:1.5px solid #2a3d52;border-radius:7px;color:#7a8a99;font-size:12px;cursor:\${isRegen?'not-allowed':'pointer'};font-family:'Source Serif 4',Georgia,serif;white-space:nowrap;transition:all .2s" onmouseover="this.style.borderColor='#c9a227';this.style.color='#c9a227'" onmouseout="this.style.borderColor='#2a3d52';this.style.color='#7a8a99'">
           \${isRegen ? '⟳ Generando...' : '↺ Regenerar'}
         </button>
       </div>
@@ -930,7 +1121,7 @@ function htmlCargando() {
 function htmlJugando() {
   const q   = state.preguntas[state.idx]
   if (!q) return ''
-  const pct = (state.idx / state.preguntas.length) * 100
+  const pct = ((state.idx + (state.sel !== null ? 1 : 0)) / state.preguntas.length) * 100
 
   const optsHtml = q.opciones.map((op, i) => {
     let cls = 'opt'
@@ -977,7 +1168,7 @@ function htmlJugando() {
   \` : ''
 
   return \`
-    <div class="card-wide">
+    <div class="card-wide card-quiz">
       <div class="card-top">
         <div class="landscape-wrap">\${renderLandscape(scoreDisplay)}</div>
         <p class="etapa-label" style="padding:6px 0 4px">\${getEtapa(scoreDisplay)}</p>
@@ -1025,8 +1216,8 @@ function htmlResultado() {
                ['✝',  'emoji-cross',  '"El principio de la sabiduría es el temor del Señor." Pr 9:10']
 
   const barColor = pct >= 70 ? '#2d6a4f' : pct >= 50 ? '#c9a227' : '#c1121f'
-  const histDots = state.historial.map(h =>
-    \`<div class="hist-dot" style="background:\${h.ok?'#2d6a4f':'#c1121f'}">\${h.ok?'✓':'✗'}</div>\`
+  const histDots = state.historial.map((h, i) =>
+    \`<div class="hist-dot" style="--i:\${i};background:\${h.ok?'#2d6a4f':'#c1121f'}">\${h.ok?'✓':'✗'}</div>\`
   ).join('')
 
   // Destellos dorados solo para el trofeo
@@ -1227,6 +1418,7 @@ window.clearSeen         = clearSeen
 
 render()
 initParticles()
+initChrome()
 </script>
 </body>
 </html>`

@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react'
 import { runExegesis } from '../services/api'
 import { API_URL } from '../config'
 import { lazyComponent } from '../utils/lazyComponent'
+import ConfessionCheck from './ConfessionCheck'
 import { AliasRow, IconBibleSearch, IconBookmark, IconCanvas, IconLoader, IconPDF, IconSearch, IconSlides, IconTrivia, IconWord, KO_FI_URL, MP_URL } from './tools/shared.jsx'
 
 // Los sub-paneles pesados se descargan recién cuando el usuario los abre.
@@ -202,6 +203,7 @@ export default function ToolsPanel({ onOpenCanvas, selectedVerse, reference, tra
                   </div>
                 : <pre>{analysis}</pre>
               }
+              {!loading && analysis && <ConfessionCheck text={analysis} />}
             </div>
           )}
 

@@ -1,4 +1,3 @@
-import { apiFetch } from '../services/api'
 // ── Constantes ────────────────────────────────────────────────────────────────
 export const MIN_FONT        = 11
 export const MAX_FONT        = 28
@@ -237,38 +236,11 @@ export async function getVerseFromLocal(translationKey, rawRef) {
   return parts.length > 0 ? parts.join(' ') : null
 }
 
-export async function getVerseFromApi(translationKey, rawRef, apiUrl) {
-  if (!rawRef.includes(',')) {
-    const res = await apiFetch(
-      `${apiUrl}/api/verse?ref=${encodeURIComponent(rawRef)}&translation=${encodeURIComponent(translationKey)}`
-    )
-    if (!res.ok) return null
-    const data = await res.json()
-    return data.text || null
-  }
-
-  const baseMatch = rawRef.match(/^(.+?\s+\d+):(.+)$/)
-  if (!baseMatch) return null
-
-  const base      = baseMatch[1]
-  const versePart = baseMatch[2]
-  const groups    = versePart.split(',').map(s => s.trim())
-  const parts     = []
-
-  for (const group of groups) {
-    const ref = `${base}:${group}`
-    try {
-      const res = await apiFetch(
-        `${apiUrl}/api/verse?ref=${encodeURIComponent(ref)}&translation=${encodeURIComponent(translationKey)}`
-      )
-      if (res.ok) {
-        const data = await res.json()
-        if (data.text) parts.push(data.text.replace(/<[^>]*>/g, ''))
-      }
-    } catch { /* saltar si falla un grupo */ }
-  }
-
-  return parts.length > 0 ? parts.join(' ') : null
+/** Texto de un pasaje desde la Biblia local, sin números de versículo ni marcado (para la trivia). */
+export async function getVersePlainFromLocal(translationKey, rawRef) {
+  const html = await getVerseFromLocal(translationKey, rawRef)
+  if (!html) return null
+  return html.replace(/<strong>\d+<\/strong>\s*/g, '').replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim() || null
 }
 
 // ── Plantilla de sermón ───────────────────────────────────────────────────────

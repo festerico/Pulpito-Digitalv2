@@ -590,25 +590,6 @@ export default function BiblePanel({
     async function loadChapter() {
       const transDef = TRANSLATIONS.find(t => t.key === translation) ?? TRANSLATIONS[0]
 
-      if (!transDef.local) {
-        try {
-          const response = await apiFetch(
-            `${API_URL}/api/bible/${transDef.bibleId}/${book.usfm}/${chapter}`
-          )
-          if (!response.ok) {
-            const err = await response.json()
-            if (!cancelled) { setError(err.error || 'Error cargando capítulo'); setVerses([]); setLoading(false) }
-            return
-          }
-          const data = await response.json()
-          if (!cancelled) { setVerses(data.verses || []); setLoading(false) }
-        } catch (err) {
-          console.error(err)
-          if (!cancelled) { setError('Error cargando capítulo'); setVerses([]); setLoading(false) }
-        }
-        return
-      }
-
       if (!localCache[transDef.key]) {
         if (!cancelled) retryTimer = setTimeout(loadChapter, 150)
         return

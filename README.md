@@ -40,7 +40,6 @@ Orden de `server/dispatch.js`: ruta → auth → rate limit → tamaño/forma de
 
 | Bucket  | Tope por usuario/hora | Rutas |
 |---------|-----------------------|-------|
-| `light` | 600 | lectura bíblica |
 | `ai`    | 90  | exégesis, búsquedas, contextos, trivia, traducciones, paleta, búsqueda de foto |
 | `heavy` | 30  | generar diapositivas, dictado por voz, descarga de imágenes |
 
@@ -53,7 +52,7 @@ sanitizado con DOMPurify (`src/utils/sanitizeHtml.js`), cabeceras de seguridad e
 
 ## Checklist de deploy (Vercel)
 
-1. **Rotar** `GROQ_API_KEY` y `BIBLE_API_KEY` si alguna vez estuvieron en un repo o zip compartido.
+1. **Rotar** `GROQ_API_KEY` si alguna vez estuvo en un repo o zip compartido.
 2. Variables en *Project Settings → Environment Variables*: ver `frontend/.env.example`
    (`VITE_SUPABASE_URL` y `VITE_SUPABASE_PUBLISHABLE_KEY` también las usa el servidor para validar tokens).
 3. *Root Directory* = `frontend`.
@@ -124,3 +123,49 @@ alcanza con borrarlo. La app arranca siempre oscura; el claro solo si el usuario
 - **Movimiento:** una sola curva (`--ease`), diálogos y avisos con entrada suave, esqueletos de carga
   (`.skeleton`) en lugar de «Cargando…». Todo respeta `prefers-reduced-motion`.
 - Si el dorado resulta fuerte, se ajusta en un solo lugar: `--gold` (y `#d9b84c` en `SermonPanels.jsx` para Pantalla).
+
+## Herramientas del sermón (v1.6)
+
+Menú «Más acciones» (⋯) del editor:
+
+- **Historial de versiones** (`useSermonHistory`, `VersionHistoryModal`): instantáneas **locales** (IndexedDB, store
+  `sermon_versions`, DB v2) cada vez que dejás de escribir 90 s (máx. una cada 5 min), al ocultar la pestaña, y
+  siempre antes de cargar una plantilla o restaurar. Máx. 40 por sermón. Restaurar guarda antes el contenido actual.
+  No viaja a Supabase: no requiere cambios de esquema ni RLS (y, por eso, no sincroniza entre dispositivos).
+  El hook replica las protecciones de `useSermonAutoSave` contra cruces entre sermones (clave y contenido leídos
+  juntos, temporizador descartado al cambiar de sermón, margen tras el cambio).
+- **Plantillas** (`sermonTemplates.js`): básica, expositivo, temático, textual y cristocéntrico. Reemplazar pide
+  confirmación y deja copia en el historial. Para agregar una, sumar un objeto a `SERMON_TEMPLATES`.
+- **Exportar Markdown** (`utils/exportMarkdown.js`): títulos, listas anidadas, citas y énfasis.
+- **Verificación de citas confesionales** (`utils/confessionCitations.js`, `ConfessionCheck`): en el resultado de la
+  exégesis detecta citas a Westminster (Confesión y Catecismo Mayor), Heidelberg, Belga y Dort, comprueba que
+  existan en `/public/confessions` y muestra el texto real. Lo inexistente va primero. Las citas por Domingo de
+  Heidelberg y al Catecismo Menor figuran como «sin contrastar» (la app no los indexa): nunca como correctas.
+  **Verifica la existencia de la referencia, no que respalde la afirmación del análisis.** Los textos locales están en inglés.
+- `scripts/fase5.py`: recorrido completo en Chromium real (21 comprobaciones).
+
+## Biblia local y trivia (v1.6.1)
+
+- **No se usa api.bible.** Todas las traducciones se leen de `public/bibles/*.json`; se eliminaron los endpoints
+  `/api/verse` y `/api/bible/*` y la variable `BIBLE_API_KEY`.
+- **La trivia** corre en una ventana aparte (blob) sin sesión ni Biblia propias. Le pide a la app, por `postMessage`
+  y solo entre ventanas del mismo origen, (1) el token de Supabase vigente (nunca se escribe en el HTML) y (2) el
+  texto de cada pasaje, leído de la Biblia local (`TRIVIA_TRANSLATION = 'nbla'` en `TriviaLauncherPanel.jsx`).
+  Si el navegador bloquea la ventana emergente se avisa (un HTML descargado no tendría sesión).
+- `scripts/trivia.py`: prueba de la trivia en Chromium real.
+
+## Trivia: más viva y proyectable (v1.7)
+
+La trivia (`tools/triviaTemplate.js`) ya traía peregrino, confeti, racha, sonidos y temporizador; se sumó:
+
+- **Teclado** para manejarla desde la compu mientras se proyecta: `A–D` o `1–4` responden, `Espacio`/`Enter`/`→`
+  avanzan, `M` silencia, `F` pantalla completa. Botones 🔊/⛶ en la esquina; el sonido se recuerda.
+- **Pantallas anchas (TV/proyector, ≥1240 px y 3:2):** disposición ancha con opciones en 2×2 y escala de hasta 2,2×
+  (`fitScale`); en la ventana chica nada cambia.
+- **Accesibilidad:** `prefers-reduced-motion` (sin animaciones, confeti ni partículas), región `aria-live` que anuncia
+  pregunta, opciones y acierto/error, ilustración marcada como decorativa, foco visible.
+- **Pulido:** tipografía Source Serif 4 (igual que la app), letras en medallón, brillo en el botón principal y la cruz,
+  progreso dorado que cuenta la pregunta respondida, puntaje final que cuenta hacia arriba, aviso «¡Se acabó el
+  tiempo!» y «¡Imparable!» a la 5.ª racha.
+- Al agregar JS/CSS dentro de la plantilla: **no usar backticks ni `${` sin escapar** (vive dentro de un template literal).
+- `scripts/trivia.py` (18+ comprobaciones) y `scripts/trivia_shots.py` (capturas, incluida vista de TV).

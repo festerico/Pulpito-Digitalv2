@@ -3,7 +3,7 @@ import { useRef, useState, useCallback } from "react"
 import { Tldraw, createShapeId, DefaultColorStyle, DefaultSizeStyle, DefaultFontStyle } from "tldraw"
 import "tldraw/tldraw.css"
 import { API_URL } from '../config'
-import { VERSE_REF_REGEX, TRANSLATIONS_META, getVerseFromLocal, getVerseFromApi } from './SermonUtils.js'
+import { VERSE_REF_REGEX, TRANSLATIONS_META, getVerseFromLocal } from './SermonUtils.js'
 import { isTouchDevice } from './SermonUtils.js' 
 
 // ── SVG Icons ────────────────────────────────────────────────────────────────
@@ -281,11 +281,8 @@ export default function ExegesisCanvas({ verse, onClose, onSave, isMobile = fals
     setVerseError('')
     try {
       const meta    = TRANSLATIONS_META[translation]
-      const isLocal = meta?.local ?? false
       const label   = meta?.label || translation.toUpperCase()
-      const text    = isLocal
-        ? await getVerseFromLocal(translation, ref)
-        : await getVerseFromApi(translation, ref, API_URL)
+      const text    = await getVerseFromLocal(translation, ref)
       if (!text) { setVerseError('Versículo no encontrado'); return }
 
       const editor = editorRef.current

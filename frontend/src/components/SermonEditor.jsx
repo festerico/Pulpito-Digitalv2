@@ -1,4 +1,10 @@
 import { confirmDialog, notify } from '../lib/dialogs'
+import { lazyComponent } from '../utils/lazyComponent'
+import { exportToMarkdown } from '../utils/exportMarkdown'
+import { useSermonHistory } from '../hooks/useSermonHistory'
+
+const TemplatePicker = lazyComponent(() => import('./TemplatePicker.jsx'))
+const VersionHistoryModal = lazyComponent(() => import('./VersionHistoryModal.jsx'))
 import { useState, useEffect, useRef, useCallback } from 'react'
 import { useEditor, EditorContent } from '@tiptap/react'
 import StarterKit    from '@tiptap/starter-kit'
@@ -23,7 +29,7 @@ import {
   MIN_FONT, MAX_FONT, WORDS_PER_MINUTE,
   TRANSLATIONS_META, VERSE_REF_REGEX,
   SERMON_TEMPLATE, isTouchDevice,
-  countWords, getVerseFromLocal, getVerseFromApi,
+  countWords, getVerseFromLocal,
 } from './SermonUtils.js'
 
 // ── Componentes y hooks ───────────────────────────────────────────────────────
@@ -58,6 +64,8 @@ export default function SermonEditor({
   const [showOutline,       setShowOutline]        = useState(false)
   const [showFullscreen,    setShowFullscreen]     = useState(false)
   const [wordCount,         setWordCount]          = useState(0)
+  const [showTemplates,    setShowTemplates]      = useState(false)
+  const [showHistory,      setShowHistory]        = useState(false)
   const [readMode,          setReadMode]           = useState(false)
   const [tabLoading,        setTabLoading]         = useState(false)
   const [verseHint,         setVerseHint]          = useState('')
@@ -142,14 +150,11 @@ export default function SermonEditor({
     const currentTranslation = translationRef.current
     const currentMeta        = TRANSLATIONS_META[currentTranslation]
     const currentLabel       = currentMeta?.label || currentTranslation?.toUpperCase() || 'NBLA'
-    const currentIsLocal     = currentMeta?.local ?? false
 
     setTabLoading(true)
     setVerseHint('')
     try {
-      const text = currentIsLocal
-        ? await getVerseFromLocal(currentTranslation, rawRef)
-        : await getVerseFromApi(currentTranslation, rawRef, API_URL)
+      const text = await getVerseFromLocal(currentTranslation, rawRef)
       if (!text) return false
       const start = from - rawRef.length
       editor.chain().focus()
@@ -222,6 +227,9 @@ export default function SermonEditor({
       if (onContentChange) onContentChange(json, plainText)
     }
   })
+
+  // Historial local de versiones (instantáneas automáticas + manuales)
+  const history = useSermonHistory(editor, sermonId)
 
   useEffect(() => {
     if (editor && onReady) onReady(editor)
@@ -342,10 +350,25 @@ export default function SermonEditor({
     ).run()
   }
 
-  async function loadTemplate() {
-    if (wordCount > 10 && !(await confirmDialog('¿Reemplazar el contenido con la plantilla de sermón?', { confirmLabel: 'Reemplazar', danger: true }))) return
-    editor.commands.setContent(SERMON_TEMPLATE)
+  // Abre el selector de plantillas; la elegida se aplica en applyTemplate().
+  function loadTemplate() {
+    setShowTemplates(true)
+  }
+
+  async function applyTemplate(tpl) {
+    setShowTemplates(false)
+    if (wordCount > 10 && !(await confirmDialog('¿Reemplazar el contenido actual con la plantilla «' + tpl.label + '»? Antes se guarda una copia en el historial de versiones.', { confirmLabel: 'Reemplazar', danger: true }))) return
+    await history.snapshot('before-template')
+    editor.commands.setContent(tpl.doc, { emitUpdate: true })
     setWordCount(countWords(editor.getText()))
+  }
+
+  async function restoreVersion(version) {
+    await history.snapshot('before-restore')
+    editor.commands.setContent(version.content, { emitUpdate: true })
+    setWordCount(countWords(editor.getText()))
+    setShowHistory(false)
+    notify('Versión restaurada', { type: 'success' })
   }
 
   // Bloquear/desbloquear es un toggle simple en ambos sentidos — claro y rápido,
@@ -496,7 +519,7 @@ export default function SermonEditor({
             )}
           </button>
 
-          <SermonActionsDropdown onLoadTemplate={loadTemplate} onNew={resetEditor} />
+          <SermonActionsDropdown onLoadTemplate={loadTemplate} onNew={resetEditor} onHistory={() => setShowHistory(true)} onExportMarkdown={() => exportToMarkdown(editor)} />
 
           {/* Panel flotante de dictado */}
           {(recording || transcribing) && (
@@ -724,6 +747,15 @@ export default function SermonEditor({
       </div>
 
       {/* ── Modo lectura pantalla completa ── */}
+      {showTemplates && <TemplatePicker onPick={applyTemplate} onClose={() => setShowTemplates(false)} />}
+      {showHistory && (
+        <VersionHistoryModal
+          sermonKey={sermonId || 'new'}
+          onSaveNow={() => history.snapshot('manual', { force: true })}
+          onRestore={restoreVersion}
+          onClose={() => setShowHistory(false)}
+        />
+      )}
       {showFullscreen && (
         <FullscreenReadMode editor={editor} docJson={docJson} onClose={() => setShowFullscreen(false)} />
       )}

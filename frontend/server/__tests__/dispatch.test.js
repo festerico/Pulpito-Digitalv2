@@ -6,7 +6,6 @@ import { mockReq, mockRes, stubSupabase } from './helpers.js'
 
 const post = (url, body, user = 'u1', headers = {}) =>
   mockReq({ method: 'POST', url, body, headers: { authorization: `Bearer tok-${user}`, ...headers } })
-const get = (url, user = 'u1') => mockReq({ method: 'GET', url, headers: { authorization: `Bearer tok-${user}` } })
 
 beforeEach(() => {
   _clearAuthCache()
@@ -35,8 +34,17 @@ describe('enrutado', () => {
 
   it('ignora query string y barra final', async () => {
     const res = mockRes()
-    await dispatch(get('/api/verse/?ref=zzz'), res)
-    expect(res.statusCode).toBe(400) // llegó al handler: "Referencia inválida"
+    await dispatch(post('/api/generate-palette/?x=1', { bgHex: 'zzz' }), res)
+    expect(res.statusCode).toBe(400) // llegó al handler: "Color inválido"
+  })
+
+  it('las rutas de api.bible ya no existen', async () => {
+    const res = mockRes()
+    await dispatch(
+      mockReq({ method: 'GET', url: '/api/verse?ref=Jn+3:16', headers: { authorization: 'Bearer tok-u1' } }),
+      res,
+    )
+    expect(res.statusCode).toBe(404)
   })
 })
 
@@ -50,14 +58,14 @@ describe('autenticación', () => {
 
   it('401 con token que Supabase rechaza', async () => {
     const res = mockRes()
-    await dispatch(mockReq({ url: '/api/verse', headers: { authorization: 'Bearer basura' } }), res)
+    await dispatch(post('/api/generate-palette', { bgHex: '000000' }, 'x', { authorization: 'Bearer basura' }), res)
     expect(res.statusCode).toBe(401)
   })
 
   it('503 si Supabase Auth falla (no deja pasar)', async () => {
     stubSupabase({ status: 500 })
     const res = mockRes()
-    await dispatch(get('/api/verse?ref=Jn 3:16'), res)
+    await dispatch(post('/api/generate-palette', { bgHex: '000000' }), res)
     expect(res.statusCode).toBe(503)
   })
 
@@ -65,15 +73,15 @@ describe('autenticación', () => {
     vi.stubEnv('VITE_SUPABASE_URL', '')
     vi.stubEnv('SUPABASE_URL', '')
     const res = mockRes()
-    await dispatch(get('/api/verse?ref=Jn 3:16'), res)
+    await dispatch(post('/api/generate-palette', { bgHex: '000000' }), res)
     expect(res.statusCode).toBe(500)
     vi.unstubAllEnvs()
   })
 
   it('cachea la verificación del token (1 sola llamada a Supabase)', async () => {
     const f = stubSupabase()
-    await dispatch(get('/api/verse?ref=zzz'), mockRes())
-    await dispatch(get('/api/verse?ref=zzz'), mockRes())
+    await dispatch(post('/api/generate-palette', { bgHex: 'zzz' }), mockRes())
+    await dispatch(post('/api/generate-palette', { bgHex: 'zzz' }), mockRes())
     expect(f).toHaveBeenCalledTimes(1)
   })
 })
@@ -112,19 +120,6 @@ describe('validaciones de handlers', () => {
   it('generate-palette rechaza hex inválido', async () => {
     const res = mockRes()
     await dispatch(post('/api/generate-palette', { bgHex: 'zzz' }), res)
-    expect(res.statusCode).toBe(400)
-  })
-
-  it('verse no resuelve claves del prototipo como libro', async () => {
-    const res = mockRes()
-    await dispatch(get('/api/verse?ref=' + encodeURIComponent('constructor 1:1')), res)
-    expect(res.statusCode).toBe(400)
-    expect(res.body.error).toMatch(/Libro no reconocido/)
-  })
-
-  it('bible-chapter rechaza parámetros con caracteres raros', async () => {
-    const res = mockRes()
-    await dispatch(get('/api/bible/abc/GEN/1;x'), res)
     expect(res.statusCode).toBe(400)
   })
 

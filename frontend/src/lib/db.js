@@ -1,6 +1,6 @@
 // ── IndexedDB: caché de sermones + cola de guardados pendientes ───────────────
 const DB_NAME    = 'pulpito-digital'
-const DB_VERSION = 1
+const DB_VERSION = 2
 
 function openDB() {
   return new Promise((resolve, reject) => {
@@ -16,6 +16,11 @@ function openDB() {
       if (!db.objectStoreNames.contains('pending_saves')) {
         const store = db.createObjectStore('pending_saves', { keyPath: 'localId' })
         store.createIndex('timestamp', 'timestamp')
+      }
+      // Historial local de versiones de cada sermón (v2)
+      if (!db.objectStoreNames.contains('sermon_versions')) {
+        const store = db.createObjectStore('sermon_versions', { keyPath: 'id', autoIncrement: true })
+        store.createIndex('by_sermon', 'sermonKey')
       }
     }
 
@@ -136,4 +141,53 @@ export async function countPendingSaves() {
   } catch {
     return 0
   }
+}
+
+// ── Historial de versiones ────────────────────────────────────────────────────
+// Instantáneas locales del contenido (no viajan a Supabase). sermonKey = id del
+// sermón, o 'new' mientras todavía no se guardó.
+
+const idbReq = (req) =>
+  new Promise((resolve, reject) => {
+    req.onsuccess = () => resolve(req.result)
+    req.onerror = () => reject(req.error)
+  })
+
+/** @returns {Promise<number|null>} id de la versión, o null si falló */
+export async function addSermonVersion({ sermonKey, content, title, words, reason, createdAt = Date.now() }) {
+  try {
+    const db = await openDB()
+    const tx = db.transaction('sermon_versions', 'readwrite')
+    return await idbReq(tx.objectStore('sermon_versions').add({ sermonKey, content, title, words, reason, createdAt }))
+  } catch (err) {
+    console.warn('No se pudo guardar la versión:', err)
+    return null
+  }
+}
+
+/** Versiones de un sermón, la más reciente primero. */
+export async function getSermonVersions(sermonKey) {
+  try {
+    const db = await openDB()
+    const all = await idbReq(db.transaction('sermon_versions').objectStore('sermon_versions').index('by_sermon').getAll(sermonKey))
+    return all.sort((a, b) => b.createdAt - a.createdAt || b.id - a.id)
+  } catch (err) {
+    console.warn('No se pudo leer el historial:', err)
+    return []
+  }
+}
+
+export async function deleteSermonVersion(id) {
+  try {
+    const db = await openDB()
+    await idbReq(db.transaction('sermon_versions', 'readwrite').objectStore('sermon_versions').delete(id))
+  } catch (err) {
+    console.warn('No se pudo borrar la versión:', err)
+  }
+}
+
+/** Conserva solo las `keep` versiones más recientes de ese sermón. */
+export async function pruneSermonVersions(sermonKey, keep = 40) {
+  const all = await getSermonVersions(sermonKey)
+  await Promise.all(all.slice(keep).map((v) => deleteSermonVersion(v.id)))
 }

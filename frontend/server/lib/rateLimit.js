@@ -10,7 +10,6 @@ export const WINDOW_SEC = 3600
 
 // Requests por usuario y hora. Ajustar acá.
 export const LIMITS = {
-  light: 600, // lectura bíblica
   ai: 90, // llamadas a modelo / búsquedas
   heavy: 30, // diapositivas, dictado por voz, descarga de imágenes
 }

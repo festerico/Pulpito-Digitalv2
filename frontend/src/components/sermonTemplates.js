@@ -1,0 +1,105 @@
+import { SERMON_TEMPLATE } from './SermonUtils.js'
+
+// Plantillas de sermón. Cada una es un documento TipTap: los textos entre «…» o con
+// puntos suspensivos son guías para reemplazar, no contenido.
+const h = (level, text) => ({ type: 'heading', attrs: { level }, content: [{ type: 'text', text }] })
+const p = (text) => ({ type: 'paragraph', content: text ? [{ type: 'text', text }] : [] })
+const doc = (...content) => ({ type: 'doc', content })
+
+export const SERMON_TEMPLATES = [
+  {
+    id: 'basico',
+    label: 'Estructura básica',
+    description: 'Introducción, tres puntos, conclusión y llamado. La plantilla clásica.',
+    doc: SERMON_TEMPLATE,
+  },
+  {
+    id: 'expositivo',
+    label: 'Expositivo',
+    description: 'Del texto a la aplicación: contexto, observación, interpretación, doctrina, Cristo y aplicación.',
+    doc: doc(
+      h(1, 'Título del Sermón'),
+      p('Texto base: '),
+      p('Idea central (en una sola frase): '),
+      h(2, '1. Contexto'),
+      p('Autor, destinatarios, situación histórica y literaria; lugar del pasaje dentro del libro...'),
+      h(2, '2. Observación'),
+      p('Qué dice el texto: estructura, repeticiones, conectores, verbos y términos clave...'),
+      h(2, '3. Interpretación'),
+      p('Qué significó para los primeros oyentes; intención del autor; precisiones del original si hacen falta...'),
+      h(2, '4. Doctrina y conexión con la Escritura'),
+      p('Qué enseña sobre Dios y sobre el ser humano; relación con otros pasajes y con las confesiones...'),
+      h(2, '5. Cristo en el texto'),
+      p('Cómo el pasaje apunta a Cristo y a su obra...'),
+      h(2, '6. Aplicación'),
+      p('Qué creer, qué amar, qué hacer: aplicación concreta a la congregación...'),
+      h(2, '7. Cierre'),
+      p('Resumen de la idea central y oración...'),
+    ),
+  },
+  {
+    id: 'tematico',
+    label: 'Temático',
+    description: 'Desarrolla un tema o doctrina a partir de varios textos, con tres aspectos y su aplicación.',
+    doc: doc(
+      h(1, 'Título del Sermón'),
+      p('Tema: '),
+      p('Textos clave: '),
+      h(2, '1. Introducción: la pregunta o el problema'),
+      p('Por qué importa este tema hoy...'),
+      h(2, '2. Primer aspecto'),
+      p('Texto de respaldo y desarrollo...'),
+      h(2, '3. Segundo aspecto'),
+      p('Texto de respaldo y desarrollo...'),
+      h(2, '4. Tercer aspecto'),
+      p('Texto de respaldo y desarrollo...'),
+      h(2, '5. El tema a la luz del evangelio'),
+      p('Cómo se resuelve o se cumple en Cristo...'),
+      h(2, '6. Aplicación'),
+      p('Respuesta concreta de la congregación...'),
+      h(2, '7. Conclusión'),
+      p('Síntesis y oración...'),
+    ),
+  },
+  {
+    id: 'textual',
+    label: 'Textual',
+    description: 'Sigue el pasaje frase por frase: cada cláusula del texto es un punto del sermón.',
+    doc: doc(
+      h(1, 'Título del Sermón'),
+      p('Texto base: '),
+      p('División del texto (frase por frase): '),
+      h(2, '1. «Primera frase o cláusula del texto»'),
+      p('Explicación, énfasis y aplicación de esta parte...'),
+      h(2, '2. «Segunda frase o cláusula del texto»'),
+      p('Explicación, énfasis y aplicación de esta parte...'),
+      h(2, '3. «Tercera frase o cláusula del texto»'),
+      p('Explicación, énfasis y aplicación de esta parte...'),
+      h(2, 'Aplicación'),
+      p('Qué hacemos con lo que dice el texto...'),
+      h(2, 'Conclusión'),
+      p('Síntesis y oración...'),
+    ),
+  },
+  {
+    id: 'cristocentrico',
+    label: 'Cristocéntrico',
+    description:
+      'Parte de la condición caída que el texto muestra, llega a la gracia en Cristo y termina en la respuesta de fe.',
+    doc: doc(
+      h(1, 'Título del Sermón'),
+      p('Texto base: '),
+      p('Condición caída que el texto aborda: '),
+      h(2, '1. Texto y contexto'),
+      p('Qué dice el pasaje y dónde se ubica...'),
+      h(2, '2. La condición caída'),
+      p('Qué muestra el texto de nuestra necesidad, nuestro pecado o nuestra debilidad...'),
+      h(2, '3. La obra de Cristo'),
+      p('La gracia que responde a esa necesidad: lo que Cristo hizo, hace y hará...'),
+      h(2, '4. La respuesta de fe'),
+      p('Cómo vivir a la luz de lo recibido: del indicativo (lo que Dios hizo) al imperativo (lo que corresponde)...'),
+      h(2, '5. Cierre y oración'),
+      p('Resumen y oración...'),
+    ),
+  },
+]

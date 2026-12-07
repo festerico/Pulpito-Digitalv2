@@ -1,7 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { checkRateLimit, LIMITS, WINDOW_SEC, _clearRateLimitMemory } from '../lib/rateLimit.js'
 import { extractToken } from '../lib/auth.js'
-import { BOOK_MAP, parseVerses } from '../lib/bible.js'
 import { isAllowedDownloadLocation, isAllowedImageUrl } from '../lib/stockPhotos.js'
 import { findRoute } from '../routes.js'
 
@@ -34,21 +33,6 @@ describe('auth.extractToken', () => {
   })
 })
 
-describe('bible lib', () => {
-  it('parseVerses separa versículos y limpia pilcrows', () => {
-    expect(parseVerses('¶ [1] En el principio [2]  Y la tierra\n estaba vacía')).toEqual([
-      { verse: 1, text: 'En el principio' },
-      { verse: 2, text: 'Y la tierra estaba vacía' },
-    ])
-  })
-
-  it('BOOK_MAP resuelve alias y no hereda del prototipo', () => {
-    expect(BOOK_MAP['jn']).toBe('JHN')
-    expect(BOOK_MAP['constructor']).toBeUndefined()
-    expect(BOOK_MAP['__proto__']).toBeUndefined()
-  })
-})
-
 describe('allowlist de imágenes', () => {
   it('acepta solo CDN de Unsplash/Pexels por https', () => {
     expect(isAllowedImageUrl('https://images.unsplash.com/photo-1?w=1')).toBe(true)
@@ -68,10 +52,11 @@ describe('allowlist de imágenes', () => {
 })
 
 describe('tabla de rutas', () => {
-  it('toda ruta tiene bucket y handler', () => {
-    const { route } = findRoute('GET', '/api/bible/x/GEN/1')
-    expect(route.bucket).toBe('light')
+  it('buckets y tamaños por ruta; api.bible ya no está', () => {
+    expect(findRoute('POST', '/api/exegesis').route.bucket).toBe('ai')
+    expect(findRoute('POST', '/api/transcribe').route.bucket).toBe('heavy')
     expect(findRoute('POST', '/api/transcribe').route.maxBody).toBeGreaterThan(4_000_000)
-    expect(findRoute('DELETE', '/api/verse').route).toBeNull()
+    expect(findRoute('DELETE', '/api/exegesis')).toMatchObject({ route: null, allowed: ['POST'] })
+    expect(findRoute('GET', '/api/verse')).toMatchObject({ route: null, allowed: [] })
   })
 })

@@ -12,14 +12,6 @@ const MB = 1024 * KB
 
 export const ROUTES = [
   {
-    method: 'GET',
-    path: /^\/api\/bible\/[^/]+\/[^/]+\/[^/]+$/,
-    bucket: 'light',
-    load: () => import('./handlers/bible-chapter.js'),
-  },
-  { method: 'GET', path: '/api/verse', bucket: 'light', load: () => import('./handlers/verse.js') },
-
-  {
     method: 'POST',
     path: '/api/exegesis',
     bucket: 'ai',
