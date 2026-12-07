@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react'
+import { createPortal } from 'react-dom'
 import { runExegesis } from '../services/api'
 import { API_URL } from '../config'
 import { lazyComponent } from '../utils/lazyComponent'
@@ -31,6 +32,7 @@ export default function ToolsPanel({ onOpenCanvas, selectedVerse, reference, tra
   const [slidesEditing, setSlidesEditing] = useState(false)
   const [showTrivia, setShowTrivia]       = useState(false)
   const [canvasError, setCanvasError]     = useState(false)
+  const [analysisExpanded, setAnalysisExpanded] = useState(false)
 
   useEffect(() => {
     if (!externalAnalysis) return
@@ -44,6 +46,13 @@ export default function ToolsPanel({ onOpenCanvas, selectedVerse, reference, tra
       setLoading(false)
     }
   }, [externalAnalysis])
+
+  useEffect(() => {
+    if (!analysisExpanded) return
+    const onKey = e => { if (e.key === 'Escape') setAnalysisExpanded(false) }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [analysisExpanded])
 
   async function analyze() {
     if (!selectedVerse) { setCanvasError(true); setTimeout(() => setCanvasError(false), 2500); return }
@@ -189,13 +198,20 @@ export default function ToolsPanel({ onOpenCanvas, selectedVerse, reference, tra
             <div className="analysis-box">
               <div className="analysis-box-header">
                 <span>{analysisRef ? `Resultado — ${analysisRef}` : 'Resultado'}</span>
-                {!loading && (
-                  <button aria-label="Cerrar"
+                <span className="analysis-box-actions">
+                  <button aria-label="Ampliar resultado"
                     className="analysis-box-close"
-                    onClick={() => { setAnalysis(''); setAnalysisRef('') }}
-                    title="Cerrar"
-                  >✕</button>
-                )}
+                    onClick={() => setAnalysisExpanded(true)}
+                    title="Ampliar para leer mejor"
+                  >⤢ Ampliar</button>
+                  {!loading && (
+                    <button aria-label="Cerrar"
+                      className="analysis-box-close"
+                      onClick={() => { setAnalysis(''); setAnalysisRef(''); setAnalysisExpanded(false) }}
+                      title="Cerrar"
+                    >✕</button>
+                  )}
+                </span>
               </div>
               {loading && !analysis
                 ? <div style={{ padding: '16px 12px', color: 'var(--text-muted)', fontSize: '13px', display: 'flex', alignItems: 'center', gap: 8 }}>
@@ -228,6 +244,24 @@ export default function ToolsPanel({ onOpenCanvas, selectedVerse, reference, tra
           )}
 
         </>
+      )}
+      {analysisExpanded && (analysis || loading) && createPortal(
+        <div className="pd-modal-overlay" onClick={() => setAnalysisExpanded(false)}>
+          <div className="pd-modal pd-modal--analysis" role="dialog" aria-modal="true"
+            aria-label="Exégesis del versículo" onClick={e => e.stopPropagation()}>
+            <div className="pd-modal-head">
+              <h2>{analysisRef ? `Exégesis — ${analysisRef}` : 'Exégesis'}</h2>
+              <button className="pd-modal-x" aria-label="Cerrar" onClick={() => setAnalysisExpanded(false)}>✕</button>
+            </div>
+            <div className="pd-analysis-body">
+              {loading && !analysis
+                ? <div style={{ color: 'var(--text-muted)', display: 'flex', alignItems: 'center', gap: 8 }}><IconLoader /> Analizando...</div>
+                : <pre className="pd-analysis-text">{analysis}</pre>}
+              {!loading && analysis && <ConfessionCheck text={analysis} />}
+            </div>
+          </div>
+        </div>,
+        document.body
       )}
     </div>
   )
