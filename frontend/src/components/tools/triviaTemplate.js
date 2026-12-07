@@ -264,6 +264,15 @@ async function apiFetch(url, init) {
   var res = await send(false)
   return res.status === 401 ? send(true) : res
 }
+// Si el servidor corta (504 por tiempo, 502...) devuelve texto/HTML, no JSON.
+async function readJson(res) {
+  const raw = await res.text()
+  try { return JSON.parse(raw) } catch {
+    throw new Error(res.status === 504 || res.status === 408
+      ? 'La IA tardó demasiado. Probá de nuevo en unos segundos.'
+      : 'El servidor no pudo generar la trivia (' + res.status + '). Probá de nuevo.')
+  }
+}
 async function requestVerse(ref) {
   var r = await askOpener({ type: 'pd-verse', ref: ref }, 'pd-verse-result', 5000)
   return r ? (r.text || null) : null
@@ -601,7 +610,7 @@ async function iniciar() {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ dificultad: state.dif, tema, edadExtra, seenNote, autoriaNote, modoNote })
     })
-    const data = await res.json()
+    const data = await readJson(res)
     if (!res.ok) throw new Error(data.error || 'Error del servidor')
     if (!Array.isArray(data.preguntas) || data.preguntas.length === 0) throw new Error('Sin preguntas')
     // Registrar preguntas como vistas
@@ -1371,7 +1380,7 @@ async function regenerarPregunta(idx) {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ dificultad: state.dif, tema, edadExtra, seenNote: noRepetirNote, autoriaNote, modoNote, cantidad: 1 })
     })
-    const data = await res.json()
+    const data = await readJson(res)
     if (!res.ok) throw new Error(data.error || 'Error del servidor')
     if (data.preguntas && data.preguntas.length > 0) {
       const nueva = data.preguntas[0]

@@ -6,7 +6,7 @@ vi.mock('../lib/groq.js', () => ({ client: { chat: { completions: { create: (...
 const lib = await import('../lib/bibleText.js')
 const { default: trivia } = await import('../handlers/trivia.js')
 
-// Biblia mínima de prueba (texto real de Hechos 10, NBLA, resumido).
+// Biblia mínima de prueba (texto real de Hechos 10:1-6, NBLA). Son 6 versículos: el pasaje elegido siempre es el capítulo entero.
 const ACT10 = {
   1: 'Había en Cesarea un hombre llamado Cornelio, centurión de la compañía llamada la Italiana,',
   2: 'piadoso y temeroso de Dios con toda su casa, que daba muchas limosnas al pueblo y oraba a Dios continuamente.',
@@ -14,7 +14,6 @@ const ACT10 = {
   4: 'Y mirándolo fijamente, y atemorizado, dijo: ¿Qué quieres, Señor? Y el ángel le dijo: Tus oraciones y limosnas han ascendido como memorial delante de Dios.',
   5: 'Ahora envía hombres a Jope y manda traer a un hombre llamado Simón, que también se llama Pedro.',
   6: 'Él se hospeda con un curtidor llamado Simón, cuya casa está junto al mar.',
-  23: 'Entonces Pedro los invitó a entrar y los hospedó. Al día siguiente se levantó y fue con ellos, y algunos de los hermanos de Jope lo acompañaron.',
 }
 const BIBLE = { ACT: { 10: ACT10 }, JHN: { 3: { 1: 'Pero había un hombre de los fariseos que se llamaba Nicodemo, un principal entre los judíos.', 2: 'Este vino a Jesús de noche y le dijo: Rabí, sabemos que has venido de Dios como maestro.', 3: 'Jesús respondió y le dijo: En verdad te digo que el que no nace de nuevo no puede ver el reino de Dios.', 4: 'Nicodemo le dijo: ¿Cómo puede un hombre nacer siendo ya viejo?', 5: 'Jesús respondió: En verdad te digo que el que no nace de agua y del Espíritu no puede entrar en el reino de Dios.' } } }
 
@@ -167,5 +166,26 @@ describe('POST /api/trivia', () => {
     await trivia(req({ modo: 'versiculo', cantidad: 1 }), res)
     expect(res.body.preguntas).toHaveLength(1)
     expect(res.body.preguntas[0].pregunta).toContain('___')
+  })
+
+  it('si un grupo falla o se corta por tiempo, devuelve lo que sí se verificó', async () => {
+    // Con 10 preguntas se generan 2 grupos en paralelo; el primero revienta.
+    let gens = 0
+    create.mockImplementation(async args => {
+      if (String(args.messages[0].content).includes('lector cuidadoso')) return ver([{ id: 1, eleccion: 0 }])
+      gens++
+      if (gens === 1) throw new Error('timeout')
+      return gen([good])
+    })
+    const res = mockRes()
+    await trivia(req({ cantidad: 10 }), res)
+    expect(res.statusCode).toBe(200)
+    expect(res.body.preguntas.length).toBeGreaterThanOrEqual(1)
+  })
+
+  it('cada llamada a la IA lleva su propio timeout (no depende del corte de Vercel)', async () => {
+    create.mockResolvedValueOnce(gen([good])).mockResolvedValueOnce(ver([{ id: 1, eleccion: 0 }]))
+    await trivia(req(), mockRes())
+    for (const call of create.mock.calls) expect(call[1].timeout).toBeLessThanOrEqual(24_000)
   })
 })

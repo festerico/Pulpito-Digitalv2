@@ -51,19 +51,28 @@ function parseModelJson(raw) {
   }
 }
 
-async function callJson({ system, user, maxTokens, effort = 'low', temperature = 0.3 }) {
-  const out = await client.chat.completions.create({
-    model: MODEL,
-    temperature,
-    max_tokens: maxTokens,
-    response_format: { type: 'json_object' },
-    reasoning_effort: effort,
-    include_reasoning: false,
-    messages: [
-      { role: 'system', content: system },
-      { role: 'user', content: user },
-    ],
-  })
+// Vercel corta la función a los 60 s (vercel.json): todo el trabajo tiene que
+// caber en un presupuesto menor, y cada llamada a la IA tiene su propio tope.
+const BUDGET_MS = 48_000
+const CALL_TIMEOUT_MS = 24_000
+const CHUNK = 8 // pasajes por llamada: varias llamadas chicas en paralelo son más rápidas que una grande
+
+async function callJson({ system, user, maxTokens, effort = 'low', temperature = 0.3, timeout = CALL_TIMEOUT_MS }) {
+  const out = await client.chat.completions.create(
+    {
+      model: MODEL,
+      temperature,
+      max_tokens: maxTokens,
+      response_format: { type: 'json_object' },
+      reasoning_effort: effort,
+      include_reasoning: false,
+      messages: [
+        { role: 'system', content: system },
+        { role: 'user', content: user },
+      ],
+    },
+    { timeout, maxRetries: 1 },
+  )
   const msg = out.choices[0].message
   return parseModelJson(msg.content || msg.reasoning)
 }
@@ -79,6 +88,7 @@ async function suggestPassages(bible, tema, n) {
       user: `Indicá ${n} pasajes bíblicos distintos y reconocibles que traten sobre: ${tema}.`,
       maxTokens: 800,
       temperature: 0.2,
+      timeout: 12_000,
     })
     const list = Array.isArray(data.pasajes) ? data.pasajes : []
     return list
@@ -145,7 +155,7 @@ function mechanicalCheck(raw, passages, { versiculo, seenNorm }) {
 }
 
 // Verificación a ciegas: responde viendo solo el texto, sin saber cuál es la correcta.
-async function blindVerify(cands) {
+async function blindVerify(cands, timeout) {
   if (!cands.length) return []
   const items = cands.map((c, i) => ({
     id: i + 1,
@@ -159,9 +169,10 @@ async function blindVerify(cands) {
 Usá -1 si el texto no permite afirmar con certeza ninguna opción, si la respuesta exigiría suponer o contar por tu cuenta, o si más de una opción es compatible con el texto.
 Devolvé ÚNICAMENTE JSON: {"respuestas":[{"id":1,"eleccion":2}]}`,
     user: JSON.stringify(items, null, 1),
-    maxTokens: 1500,
-    effort: 'medium',
+    maxTokens: 800,
+    effort: 'low',
     temperature: 0.1,
+    timeout,
   })
   const answers = new Map((Array.isArray(data.respuestas) ? data.respuestas : []).map(r => [Number(r.id), Number(r.eleccion)]))
   return cands.filter((c, i) => answers.get(i + 1) === c.correcta)
@@ -194,10 +205,26 @@ export default async function trivia(req, res) {
     const exclude = new Set()
     const good = []
     const seenQ = new Set()
+    const t0 = Date.now()
+    const left = () => BUDGET_MS - (Date.now() - t0)
+
+    // Genera + filtra + verifica un grupo de pasajes. Cada grupo es independiente.
+    async function runChunk(passages) {
+      const tipos = [...TIPOS].sort(() => Math.random() - 0.5)
+      const { system, user } = buildGenerationPrompt({
+        passages, tipos: passages.map((_, i) => tipos[i % tipos.length]), dificultad, edadExtra, tema, seenNote, autoriaRule, versiculo, modoNote,
+      })
+      const gen = await callJson({ system, user, maxTokens: 2500, timeout: Math.max(3000, Math.min(CALL_TIMEOUT_MS, left() - 2000)) })
+      const borrador = Array.isArray(gen) ? gen : gen.preguntas
+      if (!Array.isArray(borrador)) throw new Error('Respuesta inválida del generador')
+      const cands = borrador.map(q => mechanicalCheck(q, passages, { versiculo, seenNorm })).filter(Boolean)
+      return blindVerify(cands, Math.max(3000, Math.min(CALL_TIMEOUT_MS, left() - 2000)))
+    }
 
     for (let round = 0; round < 2 && good.length < want; round++) {
+      if (round > 0 && left() < 22_000) break // sin tiempo para otra ronda: se devuelve lo verificado
       const need = want - good.length
-      const nPass = need + Math.max(2, Math.ceil(need * 0.6)) // se sobregenera: algunas se descartan
+      const nPass = need + Math.max(2, Math.ceil(need * 0.5)) // se sobregenera: algunas se descartan
       let passages = []
       if (books) passages = pickPassages(bible, books, nPass, { len, exclude })
       else {
@@ -206,28 +233,17 @@ export default async function trivia(req, res) {
       }
       if (!passages.length) break
 
-      const tipos = [...TIPOS].sort(() => Math.random() - 0.5)
-      const tiposPorPasaje = passages.map((_, i) => tipos[i % tipos.length])
-      const { system, user } = buildGenerationPrompt({
-        passages, tipos: tiposPorPasaje, dificultad, edadExtra, tema, seenNote, autoriaRule, versiculo, modoNote,
-      })
-      const gen = await callJson({ system, user, maxTokens: 4000 })
-      const borrador = Array.isArray(gen) ? gen : gen.preguntas
-      if (!Array.isArray(borrador)) throw new Error('Respuesta inválida del generador')
-
-      const cands = borrador
-        .map(q => mechanicalCheck(q, passages, { versiculo, seenNorm }))
-        .filter(Boolean)
-        .filter(c => {
-          const k = normalize(c.pregunta)
-          if (seenQ.has(k)) return false
+      const chunks = []
+      for (let i = 0; i < passages.length; i += CHUNK) chunks.push(passages.slice(i, i + CHUNK))
+      const results = await Promise.allSettled(chunks.map(runChunk))
+      for (const r of results) {
+        if (r.status === 'rejected') { console.error('[/api/trivia] grupo falló:', r.reason?.message || r.reason); continue }
+        for (const v of r.value) {
+          const k = normalize(v.pregunta)
+          if (seenQ.has(k)) continue
           seenQ.add(k)
-          return true
-        })
-
-      const verified = await blindVerify(cands)
-      for (const v of verified) {
-        good.push({ pregunta: v.pregunta, opciones: v.opciones, correcta: v.correcta, referencia: v.referencia })
+          good.push({ pregunta: v.pregunta, opciones: v.opciones, correcta: v.correcta, referencia: v.referencia })
+        }
       }
     }
 
