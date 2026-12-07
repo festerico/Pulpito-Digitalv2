@@ -6,6 +6,7 @@ import BulletList      from '@tiptap/extension-bullet-list'
 import ListItem        from '@tiptap/extension-list-item'
 import { VERSE_REF_REGEX, extractSlides } from './SermonUtils.js'
 import { API_URL }     from '../config'
+import { getReadMarks, setReadMarks, textFingerprint } from '../lib/readMarks.js'
 import { IconNoColor, IconTemplate, IconNew, IconList, LIST_MARKER_OPTIONS } from './SermonIcons.jsx'
 
 // ── Extensión Tab (desktop) ───────────────────────────────────────────────────
@@ -908,7 +909,7 @@ function miniBtnStyle(bgPreset) {
 }
 
 // ── FullscreenReadMode ────────────────────────────────────────────────────────
-export function FullscreenReadMode({ editor, docJson, onClose }) {
+export function FullscreenReadMode({ editor, docJson, onClose, sermonKey = 'new' }) {
   const [fontSize,    setFontSize]    = useState(() => parseInt(localStorage.getItem('fs-font-size')    || '22'))
   const [lineHeight,  setLineHeight]  = useState(() => parseFloat(localStorage.getItem('fs-line-height')|| '1.9'))
   const [showOutline, setShowOutline] = useState(false)
@@ -922,13 +923,18 @@ export function FullscreenReadMode({ editor, docJson, onClose }) {
   const [wakeLock,    setWakeLock]    = useState(null)
   const [wakeActive,  setWakeActive]  = useState(false)
   // Efímeras a propósito: son para leer mientras se predica, no para
-  // guardar. Viven solo en memoria — desaparecen al cerrar pantalla
-  // completa, y nunca se mezclan entre sermones distintos.
-  const [notes,       setNotes]       = useState([])
+  // guardar. Viven solo en memoria (lib/readMarks.js): sobreviven a cerrar y
+  // reabrir "Pantalla" o a cambiar de panel, pero no van a Supabase ni a
+  // ningún storage — recargar o cerrar la app las borra. Nunca se mezclan
+  // entre sermones distintos.
+  const textFp = useMemo(() => textFingerprint(editor?.getText() || ''), [editor, docJson])
+  const [initialMarks] = useState(() => getReadMarks(sermonKey, textFp))
+  const [notes,       setNotes]       = useState(initialMarks.notes)
   const [showNoteInput, setShowNoteInput] = useState(false)
   const [noteText,      setNoteText]      = useState('')
   const [activeTool,    setActiveTool]    = useState(null)
-  const [wordHighlights, setWordHighlights] = useState({}) // { wordId: tool }
+  const [wordHighlights, setWordHighlights] = useState(initialMarks.wordHighlights) // { wordId: tool }
+  useEffect(() => { setReadMarks(sermonKey, textFp, { notes, wordHighlights }) }, [sermonKey, textFp, notes, wordHighlights])
   const isPainting = useRef(false)
   const scrollRef = useRef(null)
   const contentRef = useRef(null) // el bloque de texto centrado — las notas se anclan a su alto total, no al de la ventana

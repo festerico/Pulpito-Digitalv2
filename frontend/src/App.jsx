@@ -20,6 +20,7 @@ import { BOOKS } from './data/books'
 import './styles/app.css'
 import { lazyComponent } from './utils/lazyComponent'
 import { notify } from './lib/dialogs'
+import { clearReadMarks } from './lib/readMarks'
 
 // ── NUEVO: donaciones ─────────────────────────────────────────────────────────
 import { useDonationPrompt } from './hooks/useDonationPrompt'
@@ -508,7 +509,7 @@ export default function App() {
     }
   }, [editor, currentSermonId, setCurrentSermonId, flushPendingSave])
 
-  const handleLogout = () => supabase.auth.signOut()
+  const handleLogout = () => { clearReadMarks(); return supabase.auth.signOut() }
 
   const handleNavigateVerse = useCallback((usfm, chapter, verse, text) => {
     const bookData = BOOKS.find(b => b.usfm === usfm)

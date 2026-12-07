@@ -757,7 +757,7 @@ export default function SermonEditor({
         />
       )}
       {showFullscreen && (
-        <FullscreenReadMode editor={editor} docJson={docJson} onClose={() => setShowFullscreen(false)} />
+        <FullscreenReadMode editor={editor} docJson={docJson} sermonKey={sermonId || 'new'} onClose={() => setShowFullscreen(false)} />
       )}
     </>
   )
