@@ -1369,7 +1369,7 @@ async function regenerarPregunta(idx) {
     const res  = await apiFetch(API_URL + '/api/trivia', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ dificultad: state.dif, tema, edadExtra, seenNote: noRepetirNote, autoriaNote, modoNote })
+      body: JSON.stringify({ dificultad: state.dif, tema, edadExtra, seenNote: noRepetirNote, autoriaNote, modoNote, cantidad: 1 })
     })
     const data = await res.json()
     if (!res.ok) throw new Error(data.error || 'Error del servidor')

@@ -1,8 +1,172 @@
 import { client } from '../lib/groq.js'
+import {
+  BOOK_ORDER, blankMatchesPassage, buildPassage, loadBible, locateQuote,
+  normalize, passageText, pickPassages, refLabel, resolveBooks, shuffleOptions,
+} from '../lib/bibleText.js'
 
 /**
  * ── POST /api/trivia ────────────────────────────────────────────────────────
+ *
+ * Las preguntas se generan A PARTIR DEL TEXTO BÍBLICO, no de la memoria del modelo:
+ *
+ *   1. El servidor elige pasajes reales al azar (de los libros del tema), con lo
+ *      que la variedad no depende del modelo y no se repite lo mismo.
+ *   2. El modelo redacta una pregunta por pasaje y debe copiar la CITA textual
+ *      que prueba la respuesta.
+ *   3. Filtro mecánico: la cita tiene que estar literalmente en el pasaje (si no,
+ *      la pregunta se descarta). La referencia se calcula desde la cita, no la
+ *      inventa el modelo.
+ *   4. Verificación a ciegas: otra llamada contesta cada pregunta viendo SOLO el
+ *      texto, sin saber cuál es la correcta. Si no coincide, se descarta.
+ *   5. Se sobregenera y se descarta, así el nivel no baja ni se repite: lo que
+ *      queda son las preguntas que el texto realmente respalda.
  */
+
+const MODEL = 'openai/gpt-oss-120b'
+
+const TIPOS = [
+  'PERSONAJE: ¿quién hizo/dijo X?, ¿quién era Y?',
+  'LUGAR: ¿dónde ocurrió?, ¿a qué lugar fue?',
+  'ACONTECIMIENTO: ¿qué pasó?, ¿qué hizo alguien?',
+  'ENSEÑANZA: ¿qué dijo o mandó Dios/Jesús/el autor?',
+  'DETALLE: un número, nombre u objeto que el texto dice de forma explícita',
+]
+
+const DIFICULTAD = {
+  Fácil: 'lo central y más evidente del pasaje, que cualquier creyente que lo haya leído reconocería',
+  Intermedio: 'un detalle concreto del pasaje que exige haberlo leído con atención',
+  Difícil:
+    'detalles precisos y poco obvios del pasaje (nombres secundarios, cifras, orden de los hechos, quién dijo qué a quién), siempre explícitos en el texto, con opciones incorrectas muy plausibles',
+}
+
+function parseModelJson(raw) {
+  const text = (raw || '').trim()
+  if (!text) throw new Error('El modelo no devolvió contenido')
+  try {
+    return JSON.parse(text)
+  } catch {
+    const m = text.match(/\{[\s\S]*\}/)
+    if (!m) throw new Error('El modelo no devolvió JSON')
+    return JSON.parse(m[0])
+  }
+}
+
+async function callJson({ system, user, maxTokens, effort = 'low', temperature = 0.3 }) {
+  const out = await client.chat.completions.create({
+    model: MODEL,
+    temperature,
+    max_tokens: maxTokens,
+    response_format: { type: 'json_object' },
+    reasoning_effort: effort,
+    include_reasoning: false,
+    messages: [
+      { role: 'system', content: system },
+      { role: 'user', content: user },
+    ],
+  })
+  const msg = out.choices[0].message
+  return parseModelJson(msg.content || msg.reasoning)
+}
+
+// Tema libre que no es un libro ("Moisés", "la oración"): el modelo SOLO sugiere
+// dónde mirar; el texto de esos pasajes sale de la Biblia, nunca del modelo.
+async function suggestPassages(bible, tema, n) {
+  try {
+    const data = await callJson({
+      system:
+        'Sos un teólogo experto. Devolvé ÚNICAMENTE JSON: {"pasajes":[{"libro":"ACT","cap":10,"desde":1,"hasta":8}]}. ' +
+        '"libro" es el código USFM de 3 caracteres (GEN, EXO, PSA, MAT, JHN, ACT, ROM, 1CO, REV...). Máximo 8 versículos por pasaje.',
+      user: `Indicá ${n} pasajes bíblicos distintos y reconocibles que traten sobre: ${tema}.`,
+      maxTokens: 800,
+      temperature: 0.2,
+    })
+    const list = Array.isArray(data.pasajes) ? data.pasajes : []
+    return list
+      .map(p => buildPassage(bible, String(p.libro).toUpperCase(), p.cap, Number(p.desde), Math.min(Number(p.hasta), Number(p.desde) + 7)))
+      .filter(Boolean)
+  } catch {
+    return []
+  }
+}
+
+function buildGenerationPrompt({ passages, tipos, dificultad, edadExtra, tema, seenNote, autoriaRule, versiculo, modoNote }) {
+  const system = `Sos un teólogo que redacta preguntas de trivia bíblica EXACTAS. Respondé ÚNICAMENTE con JSON válido, sin markdown.
+Formato: {"preguntas":[{"id":1,"pregunta":"...","opciones":["A","B","C","D"],"correcta":0,"cita":"..."}]}
+"id" es el número del pasaje del que sale la pregunta. "correcta" es el índice 0-3.
+
+REGLAS (la precisión es lo más importante):
+- Usá SOLO el texto de los pasajes entregados. Prohibido usar conocimiento externo, otros pasajes, tradiciones o lo que "se sabe" del relato.
+- "cita": copiá PALABRA POR PALABRA, sin cambiar nada y sin números de versículo, el fragmento del pasaje (entre 4 y 40 palabras) donde el texto AFIRMA la respuesta correcta. Si no podés citarlo textualmente, no hagas esa pregunta.
+- La respuesta correcta tiene que estar dicha de forma explícita. Nada de deducir, sumar, contar por tu cuenta ni convertir expresiones vagas ("algunos", "varios") en cifras exactas.
+- Las 3 opciones incorrectas deben ser plausibles pero FALSAS según el pasaje, y ninguna puede ser también correcta. Prohibido "todas las anteriores", "ninguna" o "A y B".
+- Quienes juegan NO ven el pasaje: la pregunta debe entenderse sola (mencioná el personaje, libro o episodio) y no regalar la respuesta.
+- Si un pasaje no da para una buena pregunta del tipo pedido, OMITILO. Es mejor devolver menos preguntas que inventar una.
+- ${autoriaRule}
+${
+  versiculo
+    ? `- MODO VERSÍCULO INCOMPLETO: "pregunta" debe ser UN versículo del pasaje copiado exactamente, con UNA palabra o frase clave reemplazada por "___" (un solo hueco) y la referencia al final entre paréntesis. Las opciones son candidatas para el hueco: la correcta es la palabra original y las otras encajan gramaticalmente pero son falsas. "cita" es ese versículo completo.\n- ${modoNote}`
+    : ''
+}`
+
+  const lista = passages
+    .map((p, i) => `### PASAJE ${i + 1} — ${refLabel(p.book, p.chapter, p.from, p.to)} — tipo: ${versiculo ? 'VERSÍCULO INCOMPLETO' : tipos[i]}\n${passageText(p)}`)
+    .join('\n\n')
+
+  const user = `Dificultad: ${dificultad} — ${DIFICULTAD[dificultad] || 'conocimiento bíblico general'}. Público: ${edadExtra}.
+${tema ? `Tema pedido: ${tema} (los pasajes ya fueron elegidos para ese tema; no te salgas del texto).\n` : ''}${seenNote ? `${seenNote}\n` : ''}
+Escribí UNA pregunta por pasaje (omití los que no den para una buena), del tipo indicado en cada uno.
+
+${lista}
+
+Respondé solo con el objeto JSON.`
+  return { system, user }
+}
+
+// Filtro mecánico: estructura + la cita existe en el pasaje + referencia calculada.
+function mechanicalCheck(raw, passages, { versiculo, seenNorm }) {
+  const p = passages[Number(raw?.id) - 1]
+  if (!p) return null
+  const pregunta = String(raw.pregunta || '').trim()
+  const opciones = Array.isArray(raw.opciones) ? raw.opciones.map(o => String(o ?? '').trim()) : []
+  const correcta = raw.correcta
+  if (!pregunta || opciones.length !== 4 || opciones.some(o => !o)) return null
+  if (new Set(opciones.map(normalize)).size !== 4) return null
+  if (!Number.isInteger(correcta) || correcta < 0 || correcta > 3) return null
+
+  const where = locateQuote(p, raw.cita)
+  if (!where) return null
+  if (versiculo && !blankMatchesPassage(p, pregunta, opciones[correcta])) return null
+  if (!versiculo && pregunta.includes('___')) return null
+
+  const head = normalize(pregunta).slice(0, 60)
+  if (head.length >= 25 && seenNorm.includes(head)) return null // ya vista hoy
+
+  return { pregunta, opciones, correcta, referencia: refLabel(p.book, p.chapter, where.from, where.to), _p: p, _where: where }
+}
+
+// Verificación a ciegas: responde viendo solo el texto, sin saber cuál es la correcta.
+async function blindVerify(cands) {
+  if (!cands.length) return []
+  const items = cands.map((c, i) => ({
+    id: i + 1,
+    texto: passageText(c._p, { from: Math.max(c._p.from, c._where.from - 2), to: Math.min(c._p.to, c._where.to + 2) }),
+    pregunta: c.pregunta,
+    opciones: c.opciones,
+  }))
+  const data = await callJson({
+    system: `Sos un lector cuidadoso. Para cada pregunta de opción múltiple, respondé USANDO EXCLUSIVAMENTE el texto bíblico que se entrega con ella. No uses conocimiento previo ni de otros pasajes.
+"eleccion" = índice (0-3) de la única opción que el texto afirma explícitamente.
+Usá -1 si el texto no permite afirmar con certeza ninguna opción, si la respuesta exigiría suponer o contar por tu cuenta, o si más de una opción es compatible con el texto.
+Devolvé ÚNICAMENTE JSON: {"respuestas":[{"id":1,"eleccion":2}]}`,
+    user: JSON.stringify(items, null, 1),
+    maxTokens: 1500,
+    effort: 'medium',
+    temperature: 0.1,
+  })
+  const answers = new Map((Array.isArray(data.respuestas) ? data.respuestas : []).map(r => [Number(r.id), Number(r.eleccion)]))
+  return cands.filter((c, i) => answers.get(i + 1) === c.correcta)
+}
+
 export default async function trivia(req, res) {
   const {
     dificultad = 'Intermedio',
@@ -10,148 +174,67 @@ export default async function trivia(req, res) {
     edadExtra = 'para jóvenes de 13 a 25 años, con profundidad moderada',
     seenNote = '',
     autoriaNote = '',
-    modoNote = 'Incluir variedad de tipos: personajes, lugares, hechos, enseñanzas, cronología.',
+    modoNote = '',
     modo = 'normal',
-  } = req.body
+    cantidad = 10,
+  } = req.body || {}
 
-  const desc =
-    {
-      Fácil: 'preguntas básicas conocidas por cualquier creyente',
-      Intermedio: 'preguntas que requieren conocimiento bíblico moderado',
-      Difícil: 'preguntas detalladas que requieren estudio profundo',
-    }[dificultad] || 'preguntas de conocimiento bíblico general'
-
-  const temaPrompt = tema
-    ? `El tema o libro específico es: "${tema}". Todas las preguntas deben ser sobre este tema.`
-    : 'Las preguntas pueden ser de cualquier parte del Antiguo y Nuevo Testamento.'
-
+  const want = Math.min(10, Math.max(1, parseInt(cantidad, 10) || 10))
+  const versiculo = modo === 'versiculo' || String(modoNote).includes('___')
+  const seenNorm = normalize(seenNote)
   const autoriaRule =
     autoriaNote ||
-    'NUNCA hagas preguntas del tipo "¿Quién escribió el libro de X?" cuando el nombre del autor coincide con el nombre del libro (ej: Miqueas, Ezequiel, Isaías, Jeremías, Amós, Abdías, Jonás, Nahúm, Habacuc, Sofonías, Hageo, Zacarías, Malaquías, Oseas, Joel, Josué, Rut, Job, Lucas, Marcos, Juan). La respuesta es obvia por el nombre del libro.'
+    'NUNCA preguntes "¿Quién escribió el libro de X?" cuando el autor coincide con el nombre del libro (Miqueas, Isaías, Lucas, Juan...): la respuesta es obvia.'
 
   try {
-    // ── Paso 1: Generar preguntas con temperatura baja ────────────────────
-    const gen = await client.chat.completions.create({
-      model: 'openai/gpt-oss-120b',
-      temperature: 0.3,
-      max_tokens: 2500,
-      response_format: { type: 'json_object' },
-      reasoning_effort: 'low',
-      include_reasoning: false,
-      messages: [
-        {
-          role: 'system',
-          content: `Sos un teólogo experto en la Biblia que genera preguntas de trivia EXACTAS y VERIFICADAS para grupos cristianos.
-Respondé ÚNICAMENTE con un objeto JSON válido, sin texto adicional, sin markdown, sin bloques de código.
-Formato exacto: {"preguntas": [ {"pregunta":"...","opciones":["A","B","C","D"],"correcta":0,"referencia":"Libro Cap:Vers"}, ... ]}
-"correcta" es el índice 0-3.
+    const bible = await loadBible(req)
+    const books = resolveBooks(tema)
+    const len = dificultad === 'Difícil' ? 8 : 6
 
-PRECISIÓN BÍBLICA — CRÍTICO:
-- Antes de escribir cada pregunta, verificá mentalmente el versículo exacto.
-- La respuesta correcta debe coincidir EXACTAMENTE con lo que dice el texto bíblico en esa referencia.
-- Si hay variaciones entre evangelios paralelos (ej: Mateo vs Marcos), especificá en la pregunta a qué libro te referís.
-- NO mezcles versículos similares de distintos libros.
-- Las opciones incorrectas deben ser plausibles pero claramente erróneas para alguien que conoce el texto.
+    const exclude = new Set()
+    const good = []
+    const seenQ = new Set()
 
-PROHIBICIÓN DE AUTORÍA:
-- ${autoriaRule}
+    for (let round = 0; round < 2 && good.length < want; round++) {
+      const need = want - good.length
+      const nPass = need + Math.max(2, Math.ceil(need * 0.6)) // se sobregenera: algunas se descartan
+      let passages = []
+      if (books) passages = pickPassages(bible, books, nPass, { len, exclude })
+      else {
+        passages = (await suggestPassages(bible, tema, nPass)).slice(0, nPass)
+        if (passages.length < 2) passages = pickPassages(bible, BOOK_ORDER, nPass, { len, exclude })
+      }
+      if (!passages.length) break
 
-VARIEDAD DE TIPOS (2 de cada uno):
-- PERSONAJES: ¿quién hizo X?, ¿quién era Y?
-- LUGARES: ¿dónde ocurrió?, ¿a qué lugar fue?
-- ACONTECIMIENTOS: ¿qué pasó?, ¿cuánto tiempo duró?
-- ENSEÑANZAS: ¿qué dijo Dios/Jesús?, ¿qué mandato dio?
-- DETALLES: números, cantidades, orden de eventos`,
-        },
-        {
-          role: 'user',
-          content: `Generá exactamente 10 preguntas de trivia bíblica.
-Dificultad: ${dificultad} (${desc}), ${edadExtra}.
-${temaPrompt}
-${modoNote}
-${seenNote ? seenNote + '\n' : ''}Verificá cada respuesta contra el texto bíblico antes de incluirla.
-Respondé solo con el objeto JSON.`,
-        },
-      ],
-    })
+      const tipos = [...TIPOS].sort(() => Math.random() - 0.5)
+      const tiposPorPasaje = passages.map((_, i) => tipos[i % tipos.length])
+      const { system, user } = buildGenerationPrompt({
+        passages, tipos: tiposPorPasaje, dificultad, edadExtra, tema, seenNote, autoriaRule, versiculo, modoNote,
+      })
+      const gen = await callJson({ system, user, maxTokens: 4000 })
+      const borrador = Array.isArray(gen) ? gen : gen.preguntas
+      if (!Array.isArray(borrador)) throw new Error('Respuesta inválida del generador')
 
-    const genMsg = gen.choices[0].message
-    const raw1 = (genMsg.content || genMsg.reasoning || '').trim()
-    if (!raw1) throw new Error('El modelo no devolvió contenido en el paso 1')
-    let parsed1
-    try {
-      parsed1 = JSON.parse(raw1)
-    } catch {
-      const match = raw1.match(/\{[\s\S]*\}/)
-      if (!match) throw new Error('El modelo no devolvió JSON en el paso 1')
-      parsed1 = JSON.parse(match[0])
+      const cands = borrador
+        .map(q => mechanicalCheck(q, passages, { versiculo, seenNorm }))
+        .filter(Boolean)
+        .filter(c => {
+          const k = normalize(c.pregunta)
+          if (seenQ.has(k)) return false
+          seenQ.add(k)
+          return true
+        })
+
+      const verified = await blindVerify(cands)
+      for (const v of verified) {
+        good.push({ pregunta: v.pregunta, opciones: v.opciones, correcta: v.correcta, referencia: v.referencia })
+      }
     }
-    const borrador = Array.isArray(parsed1) ? parsed1 : parsed1.preguntas
-    if (!Array.isArray(borrador)) throw new Error('Respuesta inválida en paso 1')
 
-    // ── Paso 2: Validación — revisar y corregir errores factuales ─────────
-    const validation = await client.chat.completions.create({
-      model: 'openai/gpt-oss-120b',
-      temperature: 0.1, // muy conservador — solo correcciones, no creatividad
-      max_tokens: 3000,
-      response_format: { type: 'json_object' },
-      reasoning_effort: 'low',
-      include_reasoning: false,
-      messages: [
-        {
-          role: 'system',
-          content: `Sos un teólogo revisor experto en la Biblia. Tu única tarea es revisar preguntas de trivia bíblica y corregir errores factuales.
-Respondé ÚNICAMENTE con un objeto JSON válido, sin texto adicional, sin markdown.
-Formato exacto: {"preguntas": [ {"pregunta":"...","opciones":["A","B","C","D"],"correcta":0,"referencia":"Libro Cap:Vers"}, ... ]}
-
-REGLAS DE REVISIÓN:
-1. Verificá que la respuesta correcta (índice "correcta") coincida EXACTAMENTE con lo que dice el versículo indicado en "referencia".
-2. Si la respuesta correcta es errónea, corregí el índice "correcta" o reescribí la pregunta/opciones para que sean precisas.
-3. Si un versículo no existe o la referencia es incorrecta, corregila o eliminá la pregunta reemplazándola por una correcta sobre el mismo tema.
-4. Prestá especial atención a: mandatos de Jesús, números y cantidades, nombres de lugares, diferencias entre evangelios paralelos.
-5. Si una pregunta está correcta, dejala exactamente igual.
-6. Devolvé siempre exactamente 10 preguntas.
-${modo === 'versiculo' ? '7. Las preguntas con "___" son INTENCIONALES. NO completes el hueco. Solo corregí el índice "correcta" si es necesario.' : ''}
-${
-  modo === 'quiendijo'
-    ? `7. MODO "¿QUIÉN LO DIJO?" — REGLA MÁS IMPORTANTE: la respuesta correcta SIEMPRE debe ser QUIÉN HABLA, NUNCA el autor del libro.
-ERROR FRECUENTE A CORREGIR: en los libros proféticos (Isaías, Jeremías, Ezequiel, Daniel, Amós, Oseas, Miqueas, etc.) DIOS es quien habla, no el profeta. El profeta solo escribe/transmite.
-EJEMPLOS DE CORRECCIONES OBLIGATORIAS:
-- Jeremías 1:5 "Antes que te formara en el vientre te conocí" → respuesta correcta: DIOS (no Jeremías)
-- Isaías 41:10 "No temas, porque yo estoy contigo" → respuesta correcta: DIOS (no Isaías)
-- Isaías 43:1 "No temas, porque yo te redimí" → respuesta correcta: DIOS (no Isaías)
-- Ezequiel 36:26 "Os daré corazón nuevo" → respuesta correcta: DIOS (no Ezequiel)
-- Cualquier versículo que diga "dice Jehová", "dice el Señor", "yo soy tu Dios" → respuesta: DIOS o JEHOVÁ
-Si encontrás una pregunta donde el nombre del profeta/escritor es la respuesta "correcta" pero DIOS es quien habla, CORREGÍ el índice "correcta" al que corresponda a "Dios" o "Jehová" entre las opciones. Si ninguna opción dice "Dios" o "Jehová", reescribí las opciones para incluirlo.`
-    : ''
-}`,
-        },
-        {
-          role: 'user',
-          content: `Revisá y corregí estas preguntas de trivia bíblica. Verificá cada respuesta contra el texto exacto del versículo:
-
-${JSON.stringify(borrador, null, 2)}
-
-Devolvé el objeto JSON corregido, formato {"preguntas": [...]}`,
-        },
-      ],
-    })
-
-    const valMsg = validation.choices[0].message
-    const raw2 = (valMsg.content || valMsg.reasoning || '').trim()
-    if (!raw2) throw new Error('El modelo no devolvió contenido en el paso 2')
-    let parsed2
-    try {
-      parsed2 = JSON.parse(raw2)
-    } catch {
-      const match = raw2.match(/\{[\s\S]*\}/)
-      if (!match) throw new Error('El modelo no devolvió JSON en el paso 2')
-      parsed2 = JSON.parse(match[0])
+    if (!good.length) {
+      return res.status(502).json({ error: 'No se pudieron generar preguntas verificadas con el texto bíblico. Intentá de nuevo.' })
     }
-    const preguntas = Array.isArray(parsed2) ? parsed2 : parsed2.preguntas
-    if (!Array.isArray(preguntas) || preguntas.length === 0) throw new Error('Respuesta inválida en paso 2')
-
-    return res.json({ preguntas })
+    return res.json({ preguntas: good.slice(0, want).map(q => shuffleOptions(q)) })
   } catch (err) {
     console.error('[/api/trivia]', err)
     return res.status(500).json({ error: 'Error generando trivia' })
