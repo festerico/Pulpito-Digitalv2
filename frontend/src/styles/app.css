@@ -2285,3 +2285,19 @@ body.light-mode .skeleton::after { background: linear-gradient(90deg, transparen
   border-left: 3px solid var(--gold); color: var(--text-muted); font-style: italic;
 }
 .exg-hr { border: 0; border-top: 1px solid var(--border); margin: 1.2em 0; }
+
+/* Página de la biblioteca en ventana flotante */
+.lib-page-meta { padding: 0 var(--space-5) var(--space-3); color: var(--text-muted); font-size: var(--text-xs); }
+.lib-page p { margin: 0 0 1em; }
+.lib-page-msg { margin: 0; color: var(--text-muted); font-style: italic; font-size: 0.85rem; }
+.lib-nav {
+  display: flex; align-items: center; justify-content: space-between; gap: var(--space-3);
+  padding: var(--space-3) var(--space-5); border-top: 1px solid var(--border);
+  color: var(--text-faint); font-size: var(--text-xs);
+}
+.lib-nav button {
+  cursor: pointer; padding: 6px 14px; font-size: 0.78rem; font-weight: 600;
+  background: var(--btn-bg); color: var(--text); border: 1px solid var(--btn-border); border-radius: var(--radius-md);
+}
+.lib-nav button:disabled { opacity: 0.5; cursor: default; }
+@media (max-width: 700px) { .lib-nav span { display: none; } }

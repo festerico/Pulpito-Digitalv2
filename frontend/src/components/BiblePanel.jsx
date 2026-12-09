@@ -4,6 +4,7 @@ import { API_URL } from '../config'
 import { BOOKS } from '../data/books'
 import { supabase } from '../lib/supabase'
 import { findLibraryMatches } from '../services/library'
+import LibraryPageModal from './LibraryPageModal'
 import {
   findChapterConfessionVerses, findConfessionMatches,
   getCachedTranslation, getConfessionTranslation,
@@ -542,7 +543,7 @@ export default function BiblePanel({
   const [libraryLoading, setLibraryLoading] = useState(false)
   const [libraryError,   setLibraryError]   = useState(false)
   const [libraryResult,  setLibraryResult]  = useState({ alcance: 'versiculo', items: [] })
-  const [libraryOpen,    setLibraryOpen]    = useState({}) // { [id]: true } fragmentos expandidos
+  const [libraryPage,    setLibraryPage]    = useState(null) // página abierta en ventana flotante
 
   // ── Strong ────────────────────────────────────────────────────────────────
   const [strongVerses, setStrongVerses]     = useState(null)
@@ -1017,7 +1018,6 @@ export default function BiblePanel({
     setShowLibrary(true)
     setLibraryLoading(true)
     setLibraryError(false)
-    setLibraryOpen({})
     setLibraryResult({ alcance: 'versiculo', items: [] })
     try {
       setLibraryResult(await findLibraryMatches(book.usfm, chapter, v.verse))
@@ -1386,7 +1386,6 @@ export default function BiblePanel({
                   </p>
                 )}
                 {libraryResult.items.map(it => {
-                  const abierto = !!libraryOpen[it.id]
                   const largo = it.texto.length > 320
                   const fuente = it.biblioteca_fuentes
                   return (
@@ -1398,14 +1397,12 @@ export default function BiblePanel({
                         <div style={{ fontSize: '0.64rem', color: 'var(--text-faint)', marginBottom: 2 }}>{it.seccion}</div>
                       )}
                       <p style={{ fontSize: '0.72rem', color: 'var(--text-muted)', margin: 0, lineHeight: 1.45 }}>
-                        {abierto || !largo ? it.texto : it.texto.slice(0, 320).trimEnd() + '…'}
+                        {largo ? it.texto.slice(0, 320).trimEnd() + '…' : it.texto}
                       </p>
-                      {largo && (
-                        <button
-                          onClick={() => setLibraryOpen(o => ({ ...o, [it.id]: !abierto }))}
-                          style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--accent)', fontSize: '0.65rem', fontWeight: 600, padding: '2px 0' }}
-                        >{abierto ? 'Ver menos' : 'Ver página completa'}</button>
-                      )}
+                      <button
+                        onClick={() => setLibraryPage({ fuenteId: it.fuente_id, pagina: it.pagina, titulo: fuente?.titulo, autor: fuente?.autor, seccion: it.seccion })}
+                        style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--accent)', fontSize: '0.65rem', fontWeight: 600, padding: '2px 0' }}
+                      >Leer página completa ↗</button>
                     </div>
                   )
                 })}
@@ -1938,6 +1935,8 @@ export default function BiblePanel({
         )
       })()}
 
+
+      {libraryPage && <LibraryPageModal {...libraryPage} onClose={() => setLibraryPage(null)} />}
 
     </div>
   )
