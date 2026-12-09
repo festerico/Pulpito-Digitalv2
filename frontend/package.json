@@ -4,6 +4,7 @@
   "version": "1.7.0",
   "type": "module",
   "scripts": {
+    "biblioteca": "node --env-file=.env.biblioteca scripts/biblioteca/ingestar.mjs",
     "dev": "vite",
     "dev:api": "node --env-file=.env.local server/dev.js",
     "build": "vite build",
@@ -36,6 +37,7 @@
     "tldraw": "^3.13.0"
   },
   "devDependencies": {
+    "pdfjs-dist": "4.10.38",
     "@eslint/js": "^9.0.0",
     "@vitejs/plugin-react": "^4.4.1",
     "axe-core": "^4.14.1",

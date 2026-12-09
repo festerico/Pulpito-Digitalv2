@@ -3,6 +3,7 @@ import { useEffect, useState, useRef } from 'react'
 import { API_URL } from '../config'
 import { BOOKS } from '../data/books'
 import { supabase } from '../lib/supabase'
+import { findLibraryMatches } from '../services/library'
 import {
   findChapterConfessionVerses, findConfessionMatches,
   getCachedTranslation, getConfessionTranslation,
@@ -537,6 +538,12 @@ export default function BiblePanel({
   const [dictionaryMatches,     setDictionaryMatches]     = useState([]) // términos del versículo elegido
   const [dictionaryTranslations, setDictionaryTranslations] = useState({}) // { [slug]: {term,definition} | 'loading' | 'error' }
 
+  const [showLibrary,    setShowLibrary]    = useState(false)
+  const [libraryLoading, setLibraryLoading] = useState(false)
+  const [libraryError,   setLibraryError]   = useState(false)
+  const [libraryResult,  setLibraryResult]  = useState({ alcance: 'versiculo', items: [] })
+  const [libraryOpen,    setLibraryOpen]    = useState({}) // { [id]: true } fragmentos expandidos
+
   // ── Strong ────────────────────────────────────────────────────────────────
   const [strongVerses, setStrongVerses]     = useState(null)
   const [strongLexicon, setStrongLexicon]   = useState(null)
@@ -1005,6 +1012,21 @@ export default function BiblePanel({
     finally { setDictionaryLoading(false) }
   }
 
+  // ── Biblioteca personal (PDF cargados con scripts/biblioteca) ───────────
+  async function fetchLibraryMatches(v) {
+    setShowLibrary(true)
+    setLibraryLoading(true)
+    setLibraryError(false)
+    setLibraryOpen({})
+    setLibraryResult({ alcance: 'versiculo', items: [] })
+    try {
+      setLibraryResult(await findLibraryMatches(book.usfm, chapter, v.verse))
+    } catch (err) {
+      console.error('[library]', err)
+      setLibraryError(true)
+    } finally { setLibraryLoading(false) }
+  }
+
   async function translateDictionaryItem(entry) {
     setDictionaryTranslations(t => ({ ...t, [entry.slug]: 'loading' }))
     try {
@@ -1328,6 +1350,62 @@ export default function BiblePanel({
                           </button>
                         )}
                       </div>
+                    </div>
+                  )
+                })}
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* Panel biblioteca personal */}
+        {showLibrary && (
+          <div style={{
+            background: 'var(--bg-main)', border: '1px solid var(--border)',
+            borderRadius: 7, padding: '8px 10px',
+          }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
+              <span style={{ fontSize: '0.68rem', fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+                Mi biblioteca
+              </span>
+              <button aria-label="Cerrar" onClick={() => setShowLibrary(false)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-faint)', fontSize: 13 }}>✕</button>
+            </div>
+            {libraryLoading ? (
+              <p style={{ fontSize: '0.72rem', color: 'var(--text-muted)', margin: 0, fontStyle: 'italic' }}>Buscando en tus fuentes…</p>
+            ) : libraryError ? (
+              <p style={{ fontSize: '0.72rem', color: 'var(--text-muted)', margin: 0, fontStyle: 'italic' }}>No se pudo consultar la biblioteca.</p>
+            ) : libraryResult.items.length === 0 ? (
+              <p style={{ fontSize: '0.72rem', color: 'var(--text-muted)', margin: 0, fontStyle: 'italic' }}>
+                Ninguna de tus fuentes cita este pasaje ni su capítulo.
+              </p>
+            ) : (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 10, maxHeight: 320, overflowY: 'auto' }}>
+                {libraryResult.alcance === 'capitulo' && (
+                  <p style={{ fontSize: '0.65rem', color: 'var(--text-faint)', margin: 0, fontStyle: 'italic' }}>
+                    Ninguna fuente cita este versículo puntual. Se muestran citas del capítulo.
+                  </p>
+                )}
+                {libraryResult.items.map(it => {
+                  const abierto = !!libraryOpen[it.id]
+                  const largo = it.texto.length > 320
+                  const fuente = it.biblioteca_fuentes
+                  return (
+                    <div key={it.id} style={{ borderLeft: '2px solid var(--accent)', paddingLeft: 8 }}>
+                      <div style={{ fontSize: '0.72rem', fontWeight: 700, color: 'var(--accent)' }}>
+                        {fuente?.autor ? `${fuente.autor} — ` : ''}{fuente?.titulo} · p. {it.pagina}
+                      </div>
+                      {it.seccion && (
+                        <div style={{ fontSize: '0.64rem', color: 'var(--text-faint)', marginBottom: 2 }}>{it.seccion}</div>
+                      )}
+                      <p style={{ fontSize: '0.72rem', color: 'var(--text-muted)', margin: 0, lineHeight: 1.45 }}>
+                        {abierto || !largo ? it.texto : it.texto.slice(0, 320).trimEnd() + '…'}
+                      </p>
+                      {largo && (
+                        <button
+                          onClick={() => setLibraryOpen(o => ({ ...o, [it.id]: !abierto }))}
+                          style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--accent)', fontSize: '0.65rem', fontWeight: 600, padding: '2px 0' }}
+                        >{abierto ? 'Ver menos' : 'Ver página completa'}</button>
+                      )}
                     </div>
                   )
                 })}
@@ -1846,6 +1924,7 @@ export default function BiblePanel({
             {item('🔗', 'Versículos relacionados', () => fetchCrossRefs(v))}
             {confessionVerses.has(v.verse) && item('📜', 'Ver en confesiones reformadas', () => fetchConfessionMatches(v))}
             {dictionaryVerses.has(v.verse) && item('📖', 'Diccionario', () => fetchDictionaryMatches(v))}
+            {item('📚', 'Qué dice mi biblioteca', () => fetchLibraryMatches(v))}
             {item('📋', 'Copiar texto', () => {
               navigator.clipboard?.writeText(`${v.text.replace(/<[^>]*>/g,'')} — ${ref}`).catch(() => {})
             })}
