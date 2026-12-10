@@ -1,18 +1,20 @@
 import { useEffect, useRef, useState } from 'react'
 import { useDialog } from '../hooks/useDialog'
-import { fetchLibraryPage, fetchAdjacentLibraryPage } from '../services/library'
+import { fetchLibraryPage, fetchAdjacentLibraryPage, insertLibraryQuote } from '../services/library'
 
-// Ventana flotante para leer una página completa de la biblioteca personal,
-// con navegación a la página anterior / siguiente (← →).
-export default function LibraryPageModal({ fuenteId, pagina, titulo, autor, seccion, onClose }) {
+// Ventana flotante para leer una página completa de la biblioteca personal.
+// ← → cambian de página; seleccionando texto aparece "Insertar cita" (con autor y página).
+export default function LibraryPageModal({ fuenteId, pagina, titulo, autor, seccion, editor, onClose }) {
   const dialogRef = useDialog({ onClose, label: 'Página de la biblioteca' })
   const bodyRef = useRef(null)
   const [vista, setVista] = useState({ pagina, seccion, texto: '' })
   const [cargando, setCargando] = useState(true)
   const [error, setError] = useState(false)
+  const [sel, setSel] = useState('')
+  const [hecho, setHecho] = useState(false)
 
   async function cargar(fn) {
-    setCargando(true); setError(false)
+    setCargando(true); setError(false); setSel('')
     try {
       const r = await fn()
       if (r) setVista(r)
@@ -35,6 +37,25 @@ export default function LibraryPageModal({ fuenteId, pagina, titulo, autor, secc
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   })
+
+  // Texto seleccionado dentro de la página (solo cuenta si está en el cuerpo de la ventana)
+  useEffect(() => {
+    const onSel = () => {
+      const s = window.getSelection()
+      const body = bodyRef.current
+      if (!s || !body || !s.rangeCount) return
+      if (body.contains(s.anchorNode) && body.contains(s.focusNode)) setSel(s.isCollapsed ? '' : s.toString().trim())
+    }
+    document.addEventListener('selectionchange', onSel)
+    return () => document.removeEventListener('selectionchange', onSel)
+  }, [])
+
+  function insertar() {
+    if (insertLibraryQuote(editor, { texto: sel, autor, titulo, pagina: vista.pagina })) {
+      window.getSelection()?.removeAllRanges()
+      setSel(''); setHecho(true); setTimeout(() => setHecho(false), 1800)
+    }
+  }
 
   const parrafos = (vista.texto || '').split(/\n{2,}/).filter(Boolean)
 
@@ -61,7 +82,11 @@ export default function LibraryPageModal({ fuenteId, pagina, titulo, autor, secc
         </div>
         <div className="lib-nav">
           <button onClick={() => ir(-1)} disabled={cargando}>← Anterior</button>
-          <span>← → para navegar</span>
+          {editor && sel ? (
+            <button className="lib-insert" onMouseDown={e => e.preventDefault()} onClick={insertar}>＋ Insertar cita</button>
+          ) : (
+            <span>{hecho ? '✓ Cita insertada' : editor ? 'Seleccioná texto para citarlo' : '← → para navegar'}</span>
+          )}
           <button onClick={() => ir(1)} disabled={cargando}>Siguiente →</button>
         </div>
       </div>

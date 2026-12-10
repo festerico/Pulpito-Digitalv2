@@ -1936,7 +1936,7 @@ export default function BiblePanel({
       })()}
 
 
-      {libraryPage && <LibraryPageModal {...libraryPage} onClose={() => setLibraryPage(null)} />}
+      {libraryPage && <LibraryPageModal {...libraryPage} editor={editor} onClose={() => setLibraryPage(null)} />}
 
     </div>
   )

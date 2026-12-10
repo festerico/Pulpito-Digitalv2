@@ -19,6 +19,8 @@ const BibleSearchPanel = lazyComponent(
   () => import('./tools/BibleSearchPanel.jsx').then(m => ({ default: m.BibleSearchPanel })), panelFallback)
 const SavedSearchesPanel = lazyComponent(
   () => import('./tools/BibleSearchPanel.jsx').then(m => ({ default: m.SavedSearchesPanel })), panelFallback)
+const LibrarySearchPanel = lazyComponent(
+  () => import('./tools/LibrarySearchPanel.jsx').then(m => ({ default: m.LibrarySearchPanel })), panelFallback)
 const TriviaLauncherPanel = lazyComponent(
   () => import('./tools/TriviaLauncherPanel.jsx').then(m => ({ default: m.TriviaLauncherPanel })), panelFallback)
 
@@ -29,6 +31,7 @@ export default function ToolsPanel({ onOpenCanvas, selectedVerse, reference, tra
   const [analysisRef, setAnalysisRef] = useState('')
   const [showSearch, setShowSearch]       = useState(false)
   const [showSaved, setShowSaved]         = useState(false)
+  const [showLibrary, setShowLibrary]     = useState(false)
   const [showSlides, setShowSlides]       = useState(false)
   const [slidesEditing, setSlidesEditing] = useState(false)
   const [showTrivia, setShowTrivia]       = useState(false)
@@ -176,6 +179,15 @@ export default function ToolsPanel({ onOpenCanvas, selectedVerse, reference, tra
           </button>
 
           {showSearch && <BibleSearchPanel editor={editor} onNavigateVerse={onNavigateVerse} onOpenConfessionReader={onOpenConfessionReader} />}
+
+          <div className="tools-section-label">Mi biblioteca</div>
+
+          <button className="tool-btn" onClick={() => setShowLibrary(s => !s)}>
+            <span aria-hidden="true">📚</span>
+            {showLibrary ? 'Cerrar biblioteca' : 'Buscar en mi biblioteca'}
+          </button>
+
+          {showLibrary && <LibrarySearchPanel editor={editor} onNavigateVerse={onNavigateVerse} />}
 
           <div className="tools-section-label">Búsquedas guardadas</div>
 

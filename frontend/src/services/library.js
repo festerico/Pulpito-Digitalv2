@@ -1,5 +1,8 @@
 import { supabase } from '../lib/supabase'
 import { BOOKS } from '../data/books'
+import { apiFetch } from './api'
+import { API_URL } from '../config'
+import { citaHtml, resumenHtml } from '../utils/libraryText'
 
 // Fragmentos de la biblioteca personal que citan un pasaje.
 // Las referencias se guardan como 'libro.cap.vers' y 'libro.cap' (ver scripts/biblioteca).
@@ -47,4 +50,48 @@ export async function fetchAdjacentLibraryPage(fuenteId, pagina, dir) {
   if (!data?.length) return null
   const filas = data.filter(f => f.pagina === data[0].pagina).sort((a, b) => a.parte - b.parte)
   return unirPagina(filas)
+}
+
+// ── Buscador libre (palabras) ────────────────────────────────────────────
+// Todas las palabras a la vez; si no hay resultados, prueba con cualquiera de ellas.
+export async function searchLibrary(q) {
+  const correr = async texto => {
+    const { data, error } = await supabase.rpc('buscar_en_biblioteca', { q: texto, limite: 20 })
+    if (error) throw error
+    return data ?? []
+  }
+  let items = await correr(q)
+  if (items.length) return { items, modo: 'todas' }
+  const palabras = q.match(/[\p{L}\p{N}]{3,}/gu) ?? []
+  if (palabras.length >= 2 && !q.includes('"')) {
+    items = await correr(palabras.join(' or '))
+    if (items.length) return { items, modo: 'alguna' }
+  }
+  return { items: [], modo: 'todas' }
+}
+
+// ── Búsqueda por tema con síntesis por obra (IA) ─────────────────────────
+export async function askLibrary(query) {
+  const res = await apiFetch(`${API_URL}/api/library-search`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ query }),
+  })
+  const data = await res.json().catch(() => ({}))
+  if (!res.ok) throw new Error(data.error || 'No se pudo consultar la biblioteca')
+  return data
+}
+
+// ── Insertar en el sermón ────────────────────────────────────────────────
+export function insertLibraryQuote(editor, datos) {
+  if (!editor || !datos?.texto?.trim()) return false
+  editor.chain().focus().insertContent(citaHtml(datos)).run()
+  return true
+}
+
+export function insertLibrarySummary(editor, resultado) {
+  const html = resumenHtml(resultado)
+  if (!editor || !html) return false
+  editor.chain().focus().insertContent(html).run()
+  return true
 }

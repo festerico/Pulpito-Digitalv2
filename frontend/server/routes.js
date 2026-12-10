@@ -34,6 +34,13 @@ export const ROUTES = [
   },
   {
     method: 'POST',
+    path: '/api/library-search',
+    bucket: 'ai',
+    maxBody: 4 * KB,
+    load: () => import('./handlers/library-search.js'),
+  },
+  {
+    method: 'POST',
     path: '/api/search/semantic',
     bucket: 'ai',
     maxBody: 64 * KB,

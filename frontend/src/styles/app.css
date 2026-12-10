@@ -2300,4 +2300,5 @@ body.light-mode .skeleton::after { background: linear-gradient(90deg, transparen
   background: var(--btn-bg); color: var(--text); border: 1px solid var(--btn-border); border-radius: var(--radius-md);
 }
 .lib-nav button:disabled { opacity: 0.5; cursor: default; }
-@media (max-width: 700px) { .lib-nav span { display: none; } }
+.lib-nav .lib-insert { background: var(--accent-fill, var(--accent)); border-color: transparent; color: #fff; }
+@media (max-width: 700px) { .lib-nav span { font-size: 0.65rem; text-align: center; } }
