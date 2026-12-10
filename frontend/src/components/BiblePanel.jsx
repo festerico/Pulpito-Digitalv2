@@ -1,9 +1,11 @@
 import { apiFetch } from '../services/api'
-import { useEffect, useState, useRef } from 'react'
+import { useEffect, useLayoutEffect, useState, useRef } from 'react'
 import { API_URL } from '../config'
 import { BOOKS } from '../data/books'
 import { supabase } from '../lib/supabase'
 import { findLibraryMatches } from '../services/library'
+import { fragmentoAlrededor } from '../utils/libraryText'
+import { posicionMenu } from '../utils/menuPosition'
 import LibraryPageModal from './LibraryPageModal'
 import {
   findChapterConfessionVerses, findConfessionMatches,
@@ -478,6 +480,33 @@ function NoteModal({ modal, onSave, onDelete, onClose }) {
 const HL_BG     = ['', 'rgba(234,179,8,0.18)', 'rgba(234,179,8,0.42)', 'rgba(234,179,8,0.72)']
 const HL_BORDER = ['3px solid transparent', 'rgba(234,179,8,0.35)', 'rgba(234,179,8,0.65)', 'rgba(234,179,8,1)']
 
+// Contenedor del menú contextual: mide su tamaño real y se reubica para que se vea completo.
+// Si el menú es más alto que la pantalla, tiene scroll propio.
+function ContextMenuBox({ x, y, minWidth, children }) {
+  const ref = useRef(null)
+  const [pos, setPos] = useState({ left: x, top: y })
+  useLayoutEffect(() => {
+    const el = ref.current
+    if (!el) return
+    const next = posicionMenu({
+      x, y, ancho: el.offsetWidth, alto: el.offsetHeight,
+      anchoVentana: window.innerWidth, altoVentana: window.innerHeight,
+    })
+    setPos(p => (p.left === next.left && p.top === next.top ? p : next))
+  })   // sin dependencias: si el contenido cambia de alto con el menú abierto, se vuelve a medir
+  return (
+    <div ref={ref} onClick={e => e.stopPropagation()} style={{
+      position: 'fixed', left: pos.left, top: pos.top, zIndex: 2000,
+      background: 'var(--bg-panel)', border: '1px solid var(--border)',
+      borderRadius: 10, minWidth,
+      boxShadow: '0 8px 30px rgba(0,0,0,0.45), 0 2px 8px rgba(0,0,0,0.3)',
+      maxHeight: window.innerHeight - 16, overflowY: 'auto', overflowX: 'hidden',
+    }}>
+      {children}
+    </div>
+  )
+}
+
 export default function BiblePanel({
   book,
   chapter,
@@ -542,7 +571,7 @@ export default function BiblePanel({
   const [showLibrary,    setShowLibrary]    = useState(false)
   const [libraryLoading, setLibraryLoading] = useState(false)
   const [libraryError,   setLibraryError]   = useState(false)
-  const [libraryResult,  setLibraryResult]  = useState({ alcance: 'versiculo', items: [] })
+  const [libraryResult,  setLibraryResult]  = useState({ alcance: 'versiculo', items: [], ref: null })
   const [libraryPage,    setLibraryPage]    = useState(null) // página abierta en ventana flotante
 
   // ── Strong ────────────────────────────────────────────────────────────────
@@ -1018,7 +1047,7 @@ export default function BiblePanel({
     setShowLibrary(true)
     setLibraryLoading(true)
     setLibraryError(false)
-    setLibraryResult({ alcance: 'versiculo', items: [] })
+    setLibraryResult({ alcance: 'versiculo', items: [], ref: null })
     try {
       setLibraryResult(await findLibraryMatches(book.usfm, chapter, v.verse))
     } catch (err) {
@@ -1386,7 +1415,7 @@ export default function BiblePanel({
                   </p>
                 )}
                 {libraryResult.items.map(it => {
-                  const largo = it.texto.length > 320
+                  const frag = fragmentoAlrededor(it.texto, libraryResult.ref)
                   const fuente = it.biblioteca_fuentes
                   return (
                     <div key={it.id} style={{ borderLeft: '2px solid var(--accent)', paddingLeft: 8 }}>
@@ -1397,10 +1426,18 @@ export default function BiblePanel({
                         <div style={{ fontSize: '0.64rem', color: 'var(--text-faint)', marginBottom: 2 }}>{it.seccion}</div>
                       )}
                       <p style={{ fontSize: '0.72rem', color: 'var(--text-muted)', margin: 0, lineHeight: 1.45 }}>
-                        {largo ? it.texto.slice(0, 320).trimEnd() + '…' : it.texto}
+                        {frag.antes && '… '}
+                        {frag.marca ? (
+                          <>
+                            {frag.texto.slice(0, frag.marca[0])}
+                            <mark className="lib-cita">{frag.texto.slice(frag.marca[0], frag.marca[1])}</mark>
+                            {frag.texto.slice(frag.marca[1])}
+                          </>
+                        ) : frag.texto}
+                        {frag.despues && ' …'}
                       </p>
                       <button
-                        onClick={() => setLibraryPage({ fuenteId: it.fuente_id, pagina: it.pagina, titulo: fuente?.titulo, autor: fuente?.autor, seccion: it.seccion })}
+                        onClick={() => setLibraryPage({ fuenteId: it.fuente_id, pagina: it.pagina, titulo: fuente?.titulo, autor: fuente?.autor, seccion: it.seccion, resaltar: libraryResult.ref })}
                         style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--accent)', fontSize: '0.65rem', fontWeight: 600, padding: '2px 0' }}
                       >Leer página completa ↗</button>
                     </div>
@@ -1826,9 +1863,7 @@ export default function BiblePanel({
         const bkd     = isBookmarked(v.verse)
         const note    = getVerseNote(v.verse)
         const ref     = `${book.name} ${chapter}:${v.verse}`
-        const menuW = 210, menuH = 300
-        const x = Math.min(ctxMenu.x, window.innerWidth  - menuW - 8)
-        const y = Math.min(ctxMenu.y, window.innerHeight - menuH - 8)
+        const menuW = 210
 
         const item = (icon, label, onClick, color) => (
           <button key={label}
@@ -1853,13 +1888,7 @@ export default function BiblePanel({
         )
 
         return (
-          <div onClick={e => e.stopPropagation()} style={{
-            position: 'fixed', left: x, top: y, zIndex: 2000,
-            background: 'var(--bg-panel)', border: '1px solid var(--border)',
-            borderRadius: 10, minWidth: menuW,
-            boxShadow: '0 8px 30px rgba(0,0,0,0.45), 0 2px 8px rgba(0,0,0,0.3)',
-            overflow: 'hidden',
-          }}>
+          <ContextMenuBox x={ctxMenu.x} y={ctxMenu.y} minWidth={menuW}>
             {/* Ref header */}
             <div style={{ padding: '8px 14px 6px', borderBottom: '1px solid var(--border)', fontSize: '0.72rem', fontWeight: 700, color: 'var(--accent)' }}>
               {ref}
@@ -1931,7 +1960,7 @@ export default function BiblePanel({
               ).run()
             })}
             {onRunExegesis && item('🔬', 'Canvas exegético', () => onRunExegesis(ref, v.text.replace(/<[^>]*>/g,'')))}
-          </div>
+          </ContextMenuBox>
         )
       })()}
 

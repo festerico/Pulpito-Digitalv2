@@ -1,10 +1,11 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useDialog } from '../hooks/useDialog'
 import { fetchLibraryPage, fetchAdjacentLibraryPage, insertLibraryQuote } from '../services/library'
+import { rangosDeReferencia, segmentarParrafo } from '../utils/libraryText'
 
 // Ventana flotante para leer una página completa de la biblioteca personal.
 // ← → cambian de página; seleccionando texto aparece "Insertar cita" (con autor y página).
-export default function LibraryPageModal({ fuenteId, pagina, titulo, autor, seccion, editor, onClose }) {
+export default function LibraryPageModal({ fuenteId, pagina, titulo, autor, seccion, resaltar, editor, onClose }) {
   const dialogRef = useDialog({ onClose, label: 'Página de la biblioteca' })
   const bodyRef = useRef(null)
   const [vista, setVista] = useState({ pagina, seccion, texto: '' })
@@ -12,6 +13,7 @@ export default function LibraryPageModal({ fuenteId, pagina, titulo, autor, secc
   const [error, setError] = useState(false)
   const [sel, setSel] = useState('')
   const [hecho, setHecho] = useState(false)
+  const yaFueALaCita = useRef(false)
 
   async function cargar(fn) {
     setCargando(true); setError(false); setSel('')
@@ -57,7 +59,21 @@ export default function LibraryPageModal({ fuenteId, pagina, titulo, autor, secc
     }
   }
 
-  const parrafos = (vista.texto || '').split(/\n{2,}/).filter(Boolean)
+  // Citas a resaltar (solo si la ventana se abrió desde un versículo) y llevada de la vista hasta la primera
+  const rangos = useMemo(() => rangosDeReferencia(vista.texto, resaltar), [vista.texto, resaltar])
+  useEffect(() => {
+    if (cargando || yaFueALaCita.current || !rangos.length) return
+    const marca = bodyRef.current?.querySelector('mark.lib-cita')
+    if (marca) { marca.scrollIntoView({ block: 'center' }); yaFueALaCita.current = true }
+  }, [cargando, rangos])
+
+  // Párrafos con su posición en el texto completo, para ubicar las citas
+  const parrafos = []
+  let pos = 0
+  for (const trozo of (vista.texto || '').split(/(\n{2,})/)) {
+    if (trozo && !/^\n+$/.test(trozo)) parrafos.push({ texto: trozo, desde: pos })
+    pos += trozo.length
+  }
 
   return (
     <div className="pd-modal-overlay" onClick={onClose}>
@@ -76,7 +92,12 @@ export default function LibraryPageModal({ fuenteId, pagina, titulo, autor, secc
             <p className="lib-page-msg">Cargando…</p>
           ) : (
             <div className="pd-analysis-text lib-page" style={{ opacity: cargando ? 0.5 : 1 }}>
-              {parrafos.map((t, i) => <p key={i}>{t}</p>)}
+              {parrafos.map((p, i) => (
+                <p key={i}>
+                  {segmentarParrafo(p.texto, p.desde, rangos).map((g, k) =>
+                    g.marca ? <mark key={k} className="lib-cita">{g.texto}</mark> : g.texto)}
+                </p>
+              ))}
             </div>
           )}
         </div>

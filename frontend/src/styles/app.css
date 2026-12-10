@@ -2302,3 +2302,6 @@ body.light-mode .skeleton::after { background: linear-gradient(90deg, transparen
 .lib-nav button:disabled { opacity: 0.5; cursor: default; }
 .lib-nav .lib-insert { background: var(--accent-fill, var(--accent)); border-color: transparent; color: #fff; }
 @media (max-width: 700px) { .lib-nav span { font-size: 0.65rem; text-align: center; } }
+
+/* Cita resaltada dentro de un fragmento de la biblioteca */
+mark.lib-cita { background: rgba(201, 162, 39, 0.28); color: inherit; border-radius: 2px; padding: 0 2px; }

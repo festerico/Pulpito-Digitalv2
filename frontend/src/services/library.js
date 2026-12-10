@@ -11,7 +11,7 @@ const COLS = 'id, fuente_id, pagina, seccion, texto, refs, biblioteca_fuentes(ti
 
 export async function findLibraryMatches(usfm, chapter, verse) {
   const libro = BOOKS.find(b => b.usfm === usfm)?.n
-  if (!libro) return { alcance: 'versiculo', items: [] }
+  if (!libro) return { alcance: 'versiculo', items: [], ref: null }
 
   const consultar = async ref => {
     const { data, error } = await supabase.from('biblioteca_fragmentos')
@@ -21,10 +21,11 @@ export async function findLibraryMatches(usfm, chapter, verse) {
     return data ?? []
   }
 
-  let items = await consultar(`${libro}.${chapter}.${verse}`)
+  let ref = `${libro}.${chapter}.${verse}`
+  let items = await consultar(ref)
   let alcance = 'versiculo'
-  if (!items.length) { items = await consultar(`${libro}.${chapter}`); alcance = 'capitulo' }
-  return { alcance, items }
+  if (!items.length) { ref = `${libro}.${chapter}`; items = await consultar(ref); alcance = 'capitulo' }
+  return { alcance, items, ref }
 }
 
 // Página completa (todas las partes de esa página, en orden).

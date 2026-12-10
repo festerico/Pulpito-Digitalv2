@@ -48,7 +48,8 @@ const BASES = [...new Set(LIBROS.flatMap(l => [...l[2], ...l[3]]))]
   .map(b => b.replace(/ /g, '\\s+'))
   .join('|')
 
-const ORD = '(?:(1|2|3|iii|ii|i|primera|primero|segunda|segundo|tercera|tercero)\\s*(?:a|o|ª|º)?\\.?\\s*(?:de\\s+)?)?'
+// Ordinal escrito (primera, segundo…) solo vale si sigue "de": "Primera de Corintios", pero no "Primero Jn 1:4"
+const ORD = '(?:(1|2|3|iii|ii|i|(?:primera|primero|segunda|segundo|tercera|tercero)(?=\\s+de\\s))\\s*(?:a|o|ª|º)?\\.?\\s*(?:de\\s+)?)?'
 const SEP = '(?:\\s*:\\s*|[.,](?=\\d))'
 const NUM_EXTRA = '(?:\\s*,\\s*\\d{1,3}(?:\\s*[-–]\\s*\\d{1,3})?(?![ªº\\d])(?!\\s*[a-z]))*'
 const RE = new RegExp(
@@ -63,6 +64,14 @@ export function normalizar(texto) {
   return texto.normalize('NFD').replace(/[\u0300-\u036f]/g, '')
 }
 
+// Igual que normalizar, pero carácter a carácter: el resultado mide EXACTAMENTE lo mismo que
+// el original, así una posición en uno vale para el otro.
+function normalizarPosicional(texto) {
+  let out = ''
+  for (let i = 0; i < texto.length; i++) out += texto[i].normalize('NFD')[0] ?? texto[i]
+  return out
+}
+
 function agregar(set, libro, cap, desde, hasta) {
   if (!cap || cap > CAPS[libro]) return
   set.add(`${libro}.${cap}`)
@@ -71,9 +80,13 @@ function agregar(set, libro, cap, desde, hasta) {
   for (let v = desde; v <= fin; v++) set.add(`${libro}.${cap}.${v}`)
 }
 
-export function extraerReferencias(texto) {
-  const t = normalizar(texto)
-  const refs = new Set()
+/**
+ * Cada referencia encontrada con su posición en el texto original:
+ * [{ inicio, fin, codes: ['45.3', '45.3.24'] }]
+ */
+export function buscarReferencias(texto) {
+  const t = normalizarPosicional(texto)
+  const salida = []
   RE.lastIndex = 0
   let m
   while ((m = RE.exec(t))) {
@@ -82,20 +95,30 @@ export function extraerReferencias(texto) {
     const base = baseTxt.toLowerCase().replace(/\s+/g, ' ')
     const info = TABLA.get(`${ord}|${base}`)
     if (!info) continue
+    const refs = new Set()
     let cap = +capTxt, v = vTxt ? +vTxt : 0, hasta = hastaTxt ? +hastaTxt : 0
     if (!v && CAPS[info.libro] === 1) { v = cap; cap = 1 }         // Judas 3 = Judas 1:3
     else if (!v && (!info.completo || baseTxt[0] !== baseTxt[0].toUpperCase())) continue  // "Os 3" o "los hechos 2" no alcanzan
     agregar(refs, info.libro, cap, v, hasta)
     if (extra) for (const p of extra.matchAll(/(\d{1,3})(?:\s*[-–]\s*(\d{1,3}))?/g))
       agregar(refs, info.libro, cap, +p[1], p[2] ? +p[2] : 0)
+    let fin = RE.lastIndex
     if (v) {
       RE_CONT.lastIndex = RE.lastIndex
       let c
       while ((c = RE_CONT.exec(t))) {
         agregar(refs, info.libro, +c[1], +c[2], c[3] ? +c[3] : 0)
         RE.lastIndex = RE_CONT.lastIndex
+        fin = RE_CONT.lastIndex
       }
     }
+    if (refs.size) salida.push({ inicio: m.index, fin, codes: [...refs] })
   }
-  return [...refs]
+  return salida
+}
+
+export function extraerReferencias(texto) {
+  const todas = new Set()
+  for (const r of buscarReferencias(texto)) for (const c of r.codes) todas.add(c)
+  return [...todas]
 }
