@@ -2,6 +2,8 @@ import { useState, useEffect, useCallback, useRef } from 'react'
 import { useRegisterSW } from 'virtual:pwa-register/react'
 import { useOnlineStatus } from './hooks/useOnlineStatus'
 import { useInstallPrompt } from './hooks/useInstallPrompt'
+import InstallBanner from './components/InstallBanner'
+import { descartadoRecientemente } from './utils/installPrompt'
 import { syncPendingSaves } from './services/sermons'
 import { countPendingSaves } from './lib/db'
 import SermonEditor from './components/SermonEditor'
@@ -337,6 +339,23 @@ export default function App() {
     }
   }, [canInstall])
 
+  const INSTALL_DISMISS_KEY = 'pd-install-dismissed'
+  const [installDismissed, setInstallDismissed] = useState(() => {
+    try { return descartadoRecientemente(localStorage.getItem(INSTALL_DISMISS_KEY)) } catch { return false }
+  })
+
+  async function handleInstall() {
+    setShowInstallBanner(false)
+    const accepted = await install()
+    if (accepted) notify('✅ Púlpito Digital instalada', { type: 'success' })
+  }
+
+  function dismissInstall() {
+    setShowInstallBanner(false)
+    setInstallDismissed(true)
+    try { localStorage.setItem(INSTALL_DISMISS_KEY, String(Date.now())) } catch { /* sin almacenamiento */ }
+  }
+
   const [book, setBook]               = useState(BOOKS[42])
   const [chapter, setChapter]         = useState(1)
   const [translation, setTranslation] = useState(
@@ -663,6 +682,9 @@ export default function App() {
       )}
 
       {renderHelpFAB()}
+      {canInstall && showInstallBanner && !installDismissed && (
+        <InstallBanner onInstall={handleInstall} onDismiss={dismissInstall} isMobile={isMobile} />
+      )}
       {showCanvas && (
         <ExegesisCanvas
           verse={verseForCanvas}
@@ -771,6 +793,11 @@ export default function App() {
               onNavigateVerse={handleNavigateVerse}
               onOpenConfessionReader={() => setConfessionReaderDoc('heidelberg')} />
             <div style={{ padding: '12px 12px 20px', borderTop: '1px solid var(--border)', marginTop: 8 }}>
+              {canInstall && (
+                <button onClick={handleInstall} style={{ ...logoutBtnStyle, marginBottom: 8, color: 'var(--accent)', borderColor: 'var(--accent)' }}>
+                  📲 Instalar app
+                </button>
+              )}
               <button onClick={handleLogout} style={logoutBtnStyle}>
                 Cerrar sesión ({user.email})
               </button>
@@ -856,7 +883,12 @@ export default function App() {
                 onNavigateVerse={handleNavigateVerse}
               onOpenConfessionReader={() => setConfessionReaderDoc('heidelberg')} />
               <div style={{ padding: '10px 12px', borderTop: '1px solid var(--border)', marginTop: 'auto' }}>
-                <button onClick={handleLogout} style={logoutBtnStyle}>
+                {canInstall && (
+                <button onClick={handleInstall} style={{ ...logoutBtnStyle, marginBottom: 8, color: 'var(--accent)', borderColor: 'var(--accent)' }}>
+                  📲 Instalar app
+                </button>
+              )}
+              <button onClick={handleLogout} style={logoutBtnStyle}>
                   Cerrar sesión
                 </button>
               </div>

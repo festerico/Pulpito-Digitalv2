@@ -2305,3 +2305,20 @@ body.light-mode .skeleton::after { background: linear-gradient(90deg, transparen
 
 /* Cita resaltada dentro de un fragmento de la biblioteca */
 mark.lib-cita { background: rgba(201, 162, 39, 0.28); color: inherit; border-radius: 2px; padding: 0 2px; }
+
+/* Aviso de instalación (PWA) */
+.pd-install-banner {
+  position: fixed; z-index: 1400; max-width: 420px;
+  display: flex; align-items: center; gap: 10px; padding: 10px 12px;
+  background: var(--bg-panel); border: 1px solid var(--border); border-radius: 12px;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.45);
+}
+.pd-install-banner img { border-radius: 8px; flex-shrink: 0; }
+.pd-install-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.pd-install-text strong { font-size: 0.82rem; color: var(--text); }
+.pd-install-text span { font-size: 0.7rem; color: var(--text-muted); line-height: 1.3; }
+.pd-install-yes {
+  cursor: pointer; padding: 6px 12px; font-size: 0.78rem; font-weight: 700; border: none; border-radius: 7px;
+  background: var(--accent-fill, var(--accent)); color: #fff; flex-shrink: 0;
+}
+.pd-install-no { cursor: pointer; background: none; border: none; color: var(--text-faint); font-size: 14px; padding: 4px; flex-shrink: 0; }
