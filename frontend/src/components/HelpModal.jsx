@@ -16,6 +16,11 @@ const IcoMic      = () => <svg width="16" height="16" viewBox="0 0 24 24" fill="
 const IcoPresent  = () => <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
 const IcoConfession = () => <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
 const IcoX        = () => <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+const IcoLibrary  = () => <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M4 4v16"/><path d="M9 4v16"/><path d="M14 6l4 14"/><path d="M4 20h16"/></svg>
+const IcoTrivia   = () => <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+const IcoInstall  = () => <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 3v12"/><path d="M8 11l4 4 4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+const IcoMenu     = () => <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="14" y2="18"/></svg>
+const IcoClock    = () => <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
 
 // ── Ilustraciones ─────────────────────────────────────────────────────────────
 
@@ -259,8 +264,8 @@ const IlluKeyboard = () => (
       { keys: ['Ctrl','U'], desc: 'Subrayado' },
       { keys: ['Ctrl','Z'], desc: 'Deshacer' },
       { keys: ['Ctrl','Y'], desc: 'Rehacer' },
-      { keys: ['Ctrl','S'], desc: 'Guardar (automático)' },
-      { keys: ['Tab'],      desc: 'Sangría / siguiente campo' },
+      { keys: ['→'],        desc: 'Avanzar (Presentar)' },
+      { keys: ['Tab'],      desc: 'Completar versículo' },
       { keys: ['Esc'],      desc: 'Cerrar modales' },
     ].map((row, i) => {
       const col = i < 4 ? 0 : 1
@@ -384,11 +389,11 @@ const IlluDictation = () => (
     <circle cx="160" cy="155" r="8" fill="rgba(239,68,68,0.2)" stroke="#ef4444" strokeWidth="1.5"/>
     <circle cx="160" cy="155" r="4" fill="#ef4444"/>
     <text x="178" y="150" fill="#e2e8f0" fontSize="7.5" fontFamily="system-ui" fontWeight="600">Grabando...</text>
-    <text x="178" y="163" fill="#6b7280" fontSize="6.5" fontFamily="system-ui">El texto aparece en tiempo real</text>
+    <text x="178" y="163" fill="#6b7280" fontSize="6.5" fontFamily="system-ui">El texto se inserta cada 30 segundos</text>
     {[6,10,14,8,12,16,9,11].map((h,i) => (
       <rect key={i} x={308+i*8} y={160-h} width="5" height={h*2} rx="2" fill="#ef4444" opacity="0.6"/>
     ))}
-    <text x="240" y="192" textAnchor="middle" fill="#4b5563" fontSize="6" fontFamily="system-ui">Hacé clic en 🎤 para iniciar · clic de nuevo para detener e insertar el texto</text>
+    <text x="240" y="192" textAnchor="middle" fill="#4b5563" fontSize="6" fontFamily="system-ui">Tocá "Dictado" para iniciar · tocá de nuevo para detener</text>
   </svg>
 )
 
@@ -421,11 +426,79 @@ const IlluPresentation = () => (
         <text x="360" y={72+i*18} fill={i===0 ? '#3b82f6' : '#4b5563'} fontSize="6" fontFamily="system-ui">▸ {h}</text>
       </g>
     ))}
-    <text x="240" y="192" textAnchor="middle" fill="#4b5563" fontSize="6" fontFamily="system-ui">Accedé desde el botón "Pantalla" en el editor · también desde "Presentar"</text>
+    <text x="240" y="192" textAnchor="middle" fill="#4b5563" fontSize="6" fontFamily="system-ui">Pantalla: lectura completa · Presentar: pasos con cronómetro</text>
   </svg>
 )
 
 // ── Secciones ─────────────────────────────────────────────────────────────────
+const IlluContext = () => (
+  <svg viewBox="0 0 480 200" xmlns="http://www.w3.org/2000/svg" style={{ width: '100%', borderRadius: 10, background: '#111827' }}>
+    {[['4', 'En Él estaba la vida, y la vida era la Luz...'], ['5', 'La Luz brilla en las tinieblas...'], ['6', 'Vino al mundo un hombre llamado Juan...']].map((v, i) => (
+      <g key={i}>
+        <rect x="12" y={20 + i * 34} width="200" height="28" rx="3" fill={i === 1 ? '#1e3a5f' : 'transparent'} />
+        <text x="18" y={38 + i * 34} fill={i === 1 ? '#3b82f6' : '#4b5563'} fontSize="7" fontFamily="monospace" fontWeight="700">{v[0]}</text>
+        <text x="30" y={38 + i * 34} fill={i === 1 ? '#93c5fd' : '#6b7280'} fontSize="6.5" fontFamily="Georgia">{v[1]}</text>
+      </g>
+    ))}
+    <rect x="232" y="8" width="236" height="184" rx="8" fill="#0d1117" stroke="#1f2937" />
+    <text x="244" y="24" fill="#3b82f6" fontSize="7.5" fontFamily="system-ui" fontWeight="700">Juan 1:5</text>
+    {[['📝', 'Agregar nota'], ['☆', 'Marcar versículo'], ['🔗', 'Versículos relacionados'], ['📜', 'Ver en confesiones reformadas'], ['📖', 'Diccionario'], ['📚', 'Qué dice mi biblioteca'], ['📋', 'Copiar texto'], ['➕', 'Insertar en sermón']].map((it, i) => (
+      <g key={i}>
+        <text x="244" y={46 + i * 17} fontSize="8">{it[0]}</text>
+        <text x="262" y={46 + i * 17} fill={i === 5 ? '#93c5fd' : '#9ca3af'} fontSize="7.5" fontFamily="system-ui" fontWeight={i === 5 ? 700 : 400}>{it[1]}</text>
+      </g>
+    ))}
+  </svg>
+)
+
+const IlluLibrary = () => (
+  <svg viewBox="0 0 480 200" xmlns="http://www.w3.org/2000/svg" style={{ width: '100%', borderRadius: 10, background: '#111827' }}>
+    <rect x="16" y="10" width="448" height="20" rx="4" fill="#161e2b" />
+    <text x="24" y="24" fill="#e2e8f0" fontSize="8" fontFamily="Georgia">Juan 1:4</text>
+    <rect x="368" y="12" width="88" height="16" rx="8" fill="#1e3a5f" />
+    <text x="412" y="23" textAnchor="middle" fill="#93c5fd" fontSize="7" fontFamily="system-ui" fontWeight="700">📚 Mi biblioteca</text>
+    <rect x="16" y="38" width="448" height="150" rx="6" fill="#161e2b" stroke="#1f2937" />
+    <line x1="28" y1="50" x2="28" y2="96" stroke="#3b82f6" strokeWidth="2" />
+    <text x="36" y="58" fill="#3b82f6" fontSize="7.5" fontFamily="system-ui" fontWeight="700">Autor — Título del libro · p. 513</text>
+    <text x="36" y="69" fill="#6b7280" fontSize="6" fontFamily="system-ui">Capítulo o sección del libro</text>
+    <text x="36" y="82" fill="#9ca3af" fontSize="7" fontFamily="Georgia">… texto del libro donde aparece la cita (<tspan fill="#c9a227" fontWeight="700">Jn 1:4</tspan>) y su contexto …</text>
+    <text x="36" y="95" fill="#3b82f6" fontSize="6.5" fontFamily="system-ui" fontWeight="600">Leer página completa ↗</text>
+    <line x1="28" y1="108" x2="28" y2="146" stroke="#3b82f6" strokeWidth="2" />
+    <text x="36" y="116" fill="#3b82f6" fontSize="7.5" fontFamily="system-ui" fontWeight="700">Otro autor — Otro libro · p. 731</text>
+    <text x="36" y="127" fill="#6b7280" fontSize="6" fontFamily="system-ui">Capítulo o sección del libro</text>
+    <text x="36" y="140" fill="#9ca3af" fontSize="7" fontFamily="Georgia">… otro fragmento con (<tspan fill="#c9a227" fontWeight="700">Jn 1:4</tspan>) resaltado …</text>
+    <rect x="28" y="158" width="64" height="18" rx="5" fill="#161e2b" stroke="#374151" />
+    <text x="60" y="170" textAnchor="middle" fill="#9ca3af" fontSize="6.5" fontFamily="system-ui" fontWeight="600">← Anterior</text>
+    <rect x="176" y="158" width="128" height="18" rx="5" fill="#2563eb" />
+    <text x="240" y="170" textAnchor="middle" fill="#fff" fontSize="6.5" fontFamily="system-ui" fontWeight="700">＋ Insertar cita</text>
+    <rect x="388" y="158" width="64" height="18" rx="5" fill="#161e2b" stroke="#374151" />
+    <text x="420" y="170" textAnchor="middle" fill="#9ca3af" fontSize="6.5" fontFamily="system-ui" fontWeight="600">Siguiente →</text>
+  </svg>
+)
+
+const IlluInstall = () => (
+  <svg viewBox="0 0 480 200" xmlns="http://www.w3.org/2000/svg" style={{ width: '100%', borderRadius: 10, background: '#111827' }}>
+    <rect x="170" y="8" width="140" height="184" rx="16" fill="#0d1117" stroke="#374151" strokeWidth="2" />
+    <rect x="182" y="24" width="116" height="8" rx="3" fill="#161e2b" />
+    <rect x="182" y="40" width="116" height="40" rx="4" fill="#161e2b" />
+    <rect x="182" y="88" width="116" height="40" rx="4" fill="#161e2b" />
+    <rect x="178" y="134" width="124" height="34" rx="8" fill="#111827" stroke="#1f2937" />
+    <rect x="184" y="140" width="20" height="20" rx="5" fill="#1e3a5f" />
+    <text x="210" y="148" fill="#e2e8f0" fontSize="5.5" fontFamily="system-ui" fontWeight="700">Instalá Púlpito Digital</text>
+    <text x="210" y="156" fill="#6b7280" fontSize="4.5" fontFamily="system-ui">Se abre como una app</text>
+    <rect x="266" y="143" width="30" height="14" rx="4" fill="#2563eb" />
+    <text x="281" y="152.5" textAnchor="middle" fill="#fff" fontSize="5.5" fontFamily="system-ui" fontWeight="700">Instalar</text>
+    <rect x="178" y="174" width="124" height="12" rx="3" fill="#161e2b" />
+    <text x="240" y="183" textAnchor="middle" fill="#9ca3af" fontSize="5.5" fontFamily="system-ui">Libros · Biblia · Sermón · Herramientas</text>
+    <text x="30" y="60" fill="#6b7280" fontSize="8" fontFamily="system-ui" fontWeight="700">ANDROID (CHROME)</text>
+    <text x="30" y="76" fill="#9ca3af" fontSize="7" fontFamily="system-ui">Aviso "Instalar" o botón</text>
+    <text x="30" y="88" fill="#9ca3af" fontSize="7" fontFamily="system-ui">📲 Instalar app en Herramientas</text>
+    <text x="340" y="60" fill="#6b7280" fontSize="8" fontFamily="system-ui" fontWeight="700">IPHONE (SAFARI)</text>
+    <text x="340" y="76" fill="#9ca3af" fontSize="7" fontFamily="system-ui">Compartir → Agregar</text>
+    <text x="340" y="88" fill="#9ca3af" fontSize="7" fontFamily="system-ui">a pantalla de inicio</text>
+  </svg>
+)
+
 const SECTIONS = [
   {
     id: 'welcome',
@@ -434,13 +507,17 @@ const SECTIONS = [
     title: 'Bienvenido a Púlpito Digital',
     subtitle: 'Tu espacio de preparación pastoral',
     illu: IlluOverview,
-    body: 'Púlpito Digital es una herramienta diseñada para pastores y predicadores. Integrá lectura bíblica, escritura de sermones y análisis teológico en un solo lugar, con guardado automático en la nube y acceso desde cualquier dispositivo.',
+    body: 'Púlpito Digital es una herramienta diseñada para pastores y predicadores. Integrá lectura bíblica, escritura de sermones, análisis teológico y tu biblioteca personal en un solo lugar, con guardado automático en la nube y acceso desde cualquier dispositivo.',
     points: [
-      'Sidebar izquierdo — seleccioná el libro bíblico y accedé a tus sermones guardados',
-      'Panel central — leé la Biblia en 5 traducciones y seleccioná versículos',
-      'Editor de sermones — escribí, formateá e insertá versículos con un clic',
-      'Herramientas — exégesis con IA, búsqueda bíblica y exportación',
-      'Todo se guarda automáticamente en la nube (indicador en la barra inferior)',
+      'Libros (a la izquierda) — elegí el libro bíblico y abrí "Mis sermones" para ver, buscar y organizar tus sermones',
+      'Panel bíblico — leé la Biblia en 5 traducciones, seleccioná versículos y usá el clic derecho para ver todo lo que podés hacer con cada uno',
+      'Editor de sermones — escribí, formateá e insertá versículos y citas de tus libros',
+      'Herramientas — exégesis con IA, búsqueda bíblica, diapositivas, exportación, trivia y tu biblioteca personal',
+      'Confesiones — pestaña lateral con Westminster, Belga, Dort y Heidelberg',
+      'Todo se guarda automáticamente en la nube; si abrís el mismo sermón en otro dispositivo, los cambios se sincronizan',
+      'Podés instalarla como una app en el celular o la computadora, y seguir trabajando sin conexión — ver la sección "Instalar"',
+      'La app arranca en modo oscuro; el botón del sol o la luna cambia a modo claro y se recuerda',
+      'En celular — usá la barra inferior (Libros, Biblia, Sermón, Herramientas) o deslizá hacia los costados con un gesto largo',
     ],
   },
   {
@@ -448,36 +525,54 @@ const SECTIONS = [
     label: 'Biblia',
     icon: IcoBible,
     title: 'Panel bíblico',
-    subtitle: 'Navegación, traducciones, resaltado y notas',
+    subtitle: 'Navegación, traducciones y selección de versículos',
     illu: IlluBible,
-    body: 'El panel bíblico te permite leer las Escrituras en cinco traducciones, navegar por capítulos y seleccionar versículos para insertar en tu sermón. Podés resaltar versículos, agregar notas personales y comparar traducciones.',
+    body: 'El panel bíblico te permite leer las Escrituras en cinco traducciones, navegar por capítulos y seleccionar versículos para insertar en tu sermón o analizar. Arriba tenés los controles de lectura; abajo aparece una barra cuando seleccionás versículos.',
     points: [
-      'Cinco traducciones disponibles: NBLA, NTV, RV1960, NVI y LBLA — todas almacenadas localmente para acceso offline',
-      'Navegá capítulos con las flechas ‹ › o seleccioná el libro desde el sidebar',
-      'Clic en un versículo para seleccionarlo — aparece resaltado en azul',
-      'Selección múltiple — seguí haciendo clic en más versículos para seleccionarlos juntos',
-      'Con versículos seleccionados aparece una barra inferior: "Insertar" los pone en el sermón, "Exégesis" los analiza con IA',
-      'Botón resaltador (✏) — activalo y hacé clic en versículos para resaltarlos en amarillo con 3 niveles de intensidad; clic adicional elimina el resaltado',
-      'Botón nota (💬) — con un versículo seleccionado, abrí el editor de notas; los versículos con nota muestran un ícono azul al inicio',
-      'Comparar traducciones (⇄) — compará el versículo seleccionado en las 5 traducciones simultáneamente',
+      'Cinco traducciones: NBLA, NTV, RV1960, NVI y LBLA, almacenadas en la propia app',
+      'Navegá capítulos con las flechas ‹ › junto al título, o tocá el título para ver todos los capítulos del libro y saltar a uno',
+      'Campo de referencia — escribí "Juan 3", "Gál 5:22" o el número del libro (por ejemplo 43) y tocá la flecha azul para ir directo',
+      'Las flechas ← → de los extremos, arriba, vuelven y avanzan por los pasajes que fuiste visitando',
+      'A− y A+ — cambian el tamaño de la letra del panel (se muestra el tamaño actual)',
+      'Clic en un versículo para seleccionarlo; seguí haciendo clic para elegir varios',
+      'Con versículos seleccionados aparece una barra inferior con la cantidad ("3 vers."): "Insertar" los pone en el sermón, "Heb/Gr" muestra las palabras originales hebreas o griegas (léxico de Strong) y ✕ limpia la selección',
+      'Botón ⇄ — compara el versículo seleccionado en las 5 traducciones; los demás botones (✏, 💬, ★, lista) se explican en "Notas"',
+    ],
+  },
+  {
+    id: 'context',
+    label: 'Menú',
+    icon: IcoMenu,
+    title: 'Menú del versículo',
+    subtitle: 'Todo lo que podés hacer con un versículo, con un clic derecho',
+    illu: IlluContext,
+    body: 'Hacé clic derecho sobre cualquier versículo del panel bíblico para abrir un menú con todas sus acciones. En el celular, probá manteniendo apretado el versículo (según el navegador, puede no abrirse). El menú se acomoda solo para verse completo y, si la pantalla es baja, se puede desplazar.',
+    points: [
+      'Resaltado — elegí uno de tres niveles de color, o la ✕ para quitarlo',
+      'Agregar nota / Editar nota — abre el editor de notas de ese versículo',
+      'Marcar versículo / Quitar marcador — lo suma a tus marcadores (botón ★ del panel)',
+      'Versículos relacionados — referencias cruzadas por tema, con IA',
+      'Ver en confesiones reformadas — aparece solo si algún documento histórico cita ese versículo como prueba',
+      'Diccionario — aparece solo si hay términos del diccionario bíblico (Easton y Smith) para ese versículo',
+      'Qué dice mi biblioteca — busca en tus libros en PDF dónde se cita ese pasaje (ver la sección "Biblioteca")',
+      'Copiar texto · Insertar en sermón — copia el versículo o lo pone en el editor como cita',
+      'Canvas exegético — abre el lienzo con las palabras de ese versículo',
     ],
   },
   {
     id: 'notes',
     label: 'Notas',
     icon: IcoNote,
-    title: 'Resaltado y notas de versículos',
+    title: 'Resaltado, notas y marcadores',
     subtitle: 'Marcá y anotá versículos mientras estudiás',
     illu: IlluNotes,
-    body: 'Podés resaltar versículos en amarillo con distintas intensidades y agregar notas personales a cualquier versículo o rango. Todo se guarda en la nube y está disponible desde cualquier dispositivo.',
+    body: 'Podés resaltar versículos con tres intensidades, agregar notas personales a cualquier versículo o rango y guardar marcadores para volver rápido. Todo se guarda en la nube y está disponible desde cualquier dispositivo.',
     points: [
-      'Resaltado — activá el botón ✏ en el panel bíblico y hacé clic en cualquier versículo para resaltarlo; cada clic adicional aumenta la intensidad (3 niveles); un cuarto clic elimina el resaltado',
-      'El botón resaltador se pone amarillo mientras está activo para indicar el modo; hacé clic de nuevo para salir',
-      'Notas — seleccioná un versículo o rango y presioná el botón 💬 para abrir el editor de notas; escribí tu reflexión y se guarda automáticamente',
-      'Los versículos con nota muestran un pequeño ícono azul al inicio; hacé clic en él para leer o editar la nota',
-      'Podés agregar notas a rangos de versículos — seleccioná varios antes de presionar 💬',
-      'Botón "Ver todas las notas" (lista) — abre un panel con todas tus notas filtradas por fecha, A.T., N.T. o búsqueda por libro',
-      'Desde el listado de notas podés exportarlas como documento Word, con o sin el texto de los versículos',
+      'Resaltado — activá el botón ✏ y hacé clic en un versículo: cada clic aumenta la intensidad (3 niveles) y un cuarto clic lo quita. El botón queda amarillo mientras el modo está activo; tocalo de nuevo para salir. También podés resaltar desde el menú del clic derecho',
+      'Notas — seleccioná un versículo o varios y tocá 💬 para abrir el editor de notas; se guarda automáticamente. Los versículos con nota muestran un pequeño ícono azul al inicio: tocalo para leer o editar la nota',
+      'Marcadores — con ☆ "Marcar versículo" en el menú del clic derecho agregás un versículo a tu lista. El botón ★ del panel la abre (el número indica cuántos tenés): tocá uno para ir a ese versículo, o el botón de eliminar para sacarlo de la lista',
+      'Botón de lista — abre todas tus notas, filtradas por fecha, Antiguo o Nuevo Testamento, o por búsqueda de libro',
+      'Desde ese listado podés exportar las notas como documento Word, con o sin el texto de los versículos',
     ],
   },
   {
@@ -487,15 +582,15 @@ const SECTIONS = [
     title: 'Búsqueda bíblica',
     subtitle: 'Búsqueda exacta, por tema con IA y búsquedas guardadas',
     illu: IlluSearch,
-    body: 'El buscador bíblico tiene dos modos: búsqueda exacta de palabras o frases, y búsqueda semántica por tema usando inteligencia artificial. Los resultados se agrupan por subtema y se pueden guardar para consulta futura.',
+    body: 'El buscador bíblico tiene dos modos: búsqueda exacta de palabras o frases, y búsqueda semántica por tema usando inteligencia artificial. Los resultados se agrupan por subtema y se pueden guardar para consulta futura. Lo encontrás en Herramientas → "Buscar en la Biblia".',
     points: [
       'Modo "Palabra exacta" — buscá términos precisos en todas las traducciones que elijas',
       'Modo "Por tema (IA)" — describí un concepto teológico y la IA encuentra versículos relevantes agrupados por subtema (ej: "justificación forense", "atributo divino", "juicio escatológico")',
       'Botón "Contexto" en cada resultado — abre un panel flotante con el género literario, contexto inmediato, destinatarios y lugar en el libro del versículo, sin interpretación doctrinal',
-      'El panel de contexto es movible y redimensionable; usá el botón "Insertar en el sermón" para incluirlo como cita',
-      'Botón "Guardar esta búsqueda" (solo en modo IA) — guarda el tema, los versículos y sus contextos histórico-literarios en tu cuenta',
-      'Sección "Búsquedas guardadas" en el panel de herramientas — accedé a búsquedas anteriores filtradas por tema, con tus propias notas editables',
-      'Casillero "También buscar en confesiones/catecismos históricos" (modo IA) — suma resultados de la Confesión de Westminster, Belga, Cánones de Dort y Catecismo de Heidelberg al mismo buscador, ver sección "Confesiones"',
+      'El panel de contexto es movible y redimensionable; usá "Insertar en el sermón" para incluirlo como cita',
+      'Botón "Guardar esta búsqueda" (solo en modo IA) — guarda el tema, los versículos y sus contextos en tu cuenta',
+      'Sección "Búsquedas guardadas" en Herramientas — accedé a búsquedas anteriores filtradas por tema, con tus propias notas editables',
+      'Casillero "También buscar en confesiones/catecismos históricos" (modo IA) — suma resultados de los cuatro documentos reformados al mismo buscador; ver la sección "Confesiones"',
     ],
   },
   {
@@ -505,13 +600,33 @@ const SECTIONS = [
     title: 'Confesiones y catecismos históricos',
     subtitle: 'Westminster, Belga, Cánones de Dort y Heidelberg — con la cita bíblica que los respalda',
     illu: IlluConfessions,
-    body: 'La app cruza automáticamente cada versículo con las confesiones y catecismos reformados que lo citan como prueba, y permite buscarlos por tema. Estos documentos son resúmenes históricos y humanos de doctrina, subordinados a la Escritura — nunca se presentan con su misma autoridad, y así lo indica la app en cada resultado.',
+    body: 'La app cruza cada versículo con las confesiones y catecismos reformados que lo citan como prueba, y permite buscarlos por tema o leerlos completos. Son resúmenes históricos y humanos de doctrina, subordinados a la Escritura: nunca se presentan con su misma autoridad, y la app lo indica en cada resultado.',
     points: [
-      'Ícono 📜 junto a un versículo (panel bíblico) — aparece solo si ese versículo puntual está citado como prueba en alguno de los 4 documentos; tocalo para ver la cita completa',
-      'Casillero "También buscar en confesiones/catecismos históricos" (buscador, modo "Por tema (IA)") — suma coincidencias de los 4 documentos a tu búsqueda por tema, en una sección aparte de los versículos',
-      'Chips de temas frecuentes (justificación, elección, pacto, santificación, etc.) — un índice fijo de ~20 temas clásicos, no usa IA, funciona sin conexión',
-      'Botón "🌐 Traducir al español" — el texto original está en inglés; la traducción se genera una vez y queda guardada para siempre, tanto para vos como para cualquier otro que la consulte después',
-      'Los resultados de confesiones siempre aparecen separados visualmente de los versículos bíblicos, con la aclaración de que están subordinados a la Escritura',
+      'Ícono 📜 junto a un versículo (o "Ver en confesiones reformadas" en el clic derecho) — aparece solo si ese versículo puntual está citado como prueba en alguno de los 4 documentos; tocalo para ver la cita completa',
+      'Pestaña lateral "Confesiones" (a la derecha, en pantallas grandes) — abre la lista de documentos para leerlos completos, con índice, una nota "Sobre este documento" y navegación por artículos o preguntas',
+      'Casillero "También buscar en confesiones/catecismos históricos" (buscador, modo "Por tema (IA)") — suma coincidencias a tu búsqueda, en una sección aparte de los versículos',
+      'Chips de temas frecuentes (justificación, elección, pacto, santificación, etc.) — un índice fijo de unos 20 temas clásicos; no usa IA',
+      'Botón "🌐 Traducir al español" — el texto original está en inglés; la traducción se genera una vez y queda guardada para siempre, para vos y para cualquiera que la consulte después',
+      'Después de una exégesis con IA, el bloque "Referencias confesionales" contrasta con los textos locales las citas confesionales que mencionó la IA; lo que no existe aparece primero para que no pase desapercibido',
+    ],
+  },
+  {
+    id: 'library',
+    label: 'Biblioteca',
+    icon: IcoLibrary,
+    title: 'Mi biblioteca personal',
+    subtitle: 'Tus libros en PDF, consultables desde el versículo',
+    illu: IlluLibrary,
+    body: 'Podés cargar tus propios libros en PDF (teologías sistemáticas, comentarios) y consultarlos sin salir de la app. La biblioteca es privada: solo vos ves lo que cargaste. Los libros se cargan una vez desde una computadora, con el script de ingesta del proyecto (npm run biblioteca), y después aparecen en todos tus dispositivos.',
+    points: [
+      'Desde un versículo — clic derecho → "Qué dice mi biblioteca": muestra dónde tus libros citan ese pasaje (si no hay, el capítulo), con autor, capítulo y página, y la cita resaltada',
+      'Leer página completa ↗ — abre la página en una ventana para leer cómodo; con ← → o los botones "Anterior" y "Siguiente" pasás de página, y la cita queda resaltada y a la vista',
+      'Insertar cita — en esa ventana, seleccioná un texto y tocá "＋ Insertar cita": se pega en el sermón con autor, título y página',
+      'Herramientas → "Buscar en mi biblioteca" → "Buscar palabras": busca en todos tus libros; aceptá frases entre comillas. Si ningún fragmento tiene todas las palabras, muestra los que tienen alguna',
+      'Herramientas → "Por tema (IA)": escribí un tema (por ejemplo "justificación"); la IA lo amplía con sinónimos, busca en tus libros y resume lo que dice cada obra por separado, marcando las diferencias entre autores. Los pasajes bíblicos que se muestran son los que el propio autor cita en ese extracto',
+      '"Insertar síntesis en el sermón" — la pega rotulada como "generada por IA", para que no se confunda con una cita textual',
+      'La síntesis se arma con extractos, no con el libro entero, y es un resumen de IA: verificala leyendo la página antes de predicar con esa idea. Si se alcanza el límite por minuto de la IA, ves los fragmentos sin síntesis; probá de nuevo en un minuto',
+      'El número de página es el del PDF; puede no coincidir con el impreso en tu edición, así que verificalo antes de citarlo en público',
     ],
   },
   {
@@ -519,18 +634,34 @@ const SECTIONS = [
     label: 'Editor',
     icon: IcoEditor,
     title: 'Editor de sermones',
-    subtitle: 'Escritura, formato, alineación e inserción de versículos',
+    subtitle: 'Escritura, formato e inserción de versículos',
     illu: IlluCanvas,
-    body: 'El editor es un procesador de texto enriquecido pensado para la preparación de sermones. Soporta formato completo, alineación de texto, inserción de versículos bíblicos, plantillas y guardado automático en la nube.',
+    body: 'El editor es un procesador de texto enriquecido pensado para preparar sermones. Soporta formato completo, alineación, inserción de versículos bíblicos, plantillas y guardado automático en la nube.',
     points: [
-      'Barra de herramientas con negrita, cursiva, subrayado, encabezados H1/H2 y listas ordenadas y no ordenadas',
-      'Alineación de texto — dropdown junto a los botones de tamaño de fuente con cuatro opciones: izquierda, centrado, derecha y justificado; la alineación se conserva al exportar a Word y PDF',
-      'Botón "Versículo" — inserta el versículo seleccionado en el panel bíblico como cita formateada',
-      'Botón "Plantilla" — carga una estructura básica de sermón expositivo para empezar rápido',
-      'Botón "Presentar" — modo lectura sin distracciones para predicar desde el dispositivo',
-      'Botón "Bosquejo" — vista colapsada con solo los títulos del sermón, navegable con clic',
-      'Guardado automático en la nube — el indicador en la barra inferior muestra el estado',
-      'En celular — deslizá horizontalmente para pasar entre Libros, Biblia, Sermón y Herramientas',
+      'Barra de herramientas — deshacer y rehacer, negrita, cursiva, subrayado, títulos H1 y H2, lista numerada, tamaño de letra (A− y A+) y alineación (izquierda, centrado, derecha, justificado); el formato y la alineación se conservan al exportar a Word y PDF',
+      'Botón de versículo (muestra la referencia seleccionada, por ejemplo "Juan 1:4") — inserta ese pasaje en el sermón como cita formateada',
+      'Escribir y completar — escribí una referencia como "Jn 3:16" y apretá Tab (en celular, Enter): se reemplaza por el texto del versículo en la traducción elegida',
+      'Leer / Bloqueado — bloquea el sermón en modo solo lectura para predicar sin tocar nada por error; tocalo de nuevo para desbloquear',
+      'Bosquejo — panel flotante con los títulos del sermón; hacé clic en uno para ir a ese punto',
+      'Borrador, Presentar y Pantalla — tienen sus propias secciones más abajo; el micrófono, también',
+      'Botón ⋯ (más acciones) — "Cargar plantilla", "Nuevo sermón", "Historial de versiones" y "Exportar Markdown"',
+      'Botones de ir al inicio y al final del sermón, y en la barra inferior la cantidad de palabras y el tiempo aproximado de predicación',
+      'Guardado automático en la nube. Si perdés la conexión, los cambios se guardan en el dispositivo y se sincronizan al volver',
+    ],
+  },
+  {
+    id: 'versions',
+    label: 'Borrador',
+    icon: IcoClock,
+    title: 'Borrador y versiones',
+    subtitle: 'Ideas sueltas y copias de seguridad de tu sermón',
+    body: 'Además del texto del sermón, tenés un cuaderno de borrador para ideas sueltas y un historial de versiones para volver atrás si algo sale mal.',
+    points: [
+      'Borrador — botón "Borrador" en la barra del editor: abre un panel flotante que podés mover por la pantalla, minimizar o cerrar. Es para anotar ideas que todavía no son parte del sermón; se guarda en tu cuenta y un puntito en el botón avisa que ya tiene contenido',
+      'Historial de versiones — botón ⋯ → "Historial de versiones". Se guarda una copia sola cuando dejás de escribir (como máximo una cada 5 minutos) y también antes de cargar una plantilla o de restaurar otra versión',
+      '"Guardar versión ahora" crea una copia a mano. "Restaurar" reemplaza el contenido actual por esa versión (antes guarda una copia del actual) y también podés borrar versiones del historial',
+      'Las versiones quedan en el dispositivo donde escribís: no se sincronizan con la nube ni con tus otros dispositivos',
+      'Cargar una plantilla en un sermón que ya tiene texto pide confirmación y guarda antes una copia en el historial',
     ],
   },
   {
@@ -557,17 +688,18 @@ const SECTIONS = [
     label: 'Herramientas',
     icon: IcoTools,
     title: 'Panel de herramientas',
-    subtitle: 'Exégesis, búsquedas guardadas y exportación',
+    subtitle: 'Análisis, diapositivas, exportación y búsquedas',
     illu: IlluTools,
-    body: 'El panel de herramientas concentra el análisis exegético con IA, las búsquedas bíblicas guardadas y las opciones de exportación del sermón.',
+    body: 'El panel de herramientas concentra el análisis exegético con IA, las diapositivas, la exportación del sermón y las distintas búsquedas. En el celular está en la pestaña "Herramientas"; en pantallas grandes, en la pestaña lateral del mismo nombre.',
     points: [
-      'Exégesis del versículo — analizá el versículo seleccionado con IA teológica reformada: contexto histórico, gramática, teología bíblica, doctrina y aplicación expositiva',
-      'Lienzo exegético — creá composiciones visuales con las palabras del versículo para redes sociales o presentaciones',
-      'Exportar Word — descargá el sermón como archivo .docx editable con alineación y formato preservados',
-      'Exportar PDF — descargá el sermón como PDF listo para imprimir o compartir',
-      'Búsqueda bíblica — buscá palabras exactas o temas en todas las traducciones locales',
-      'Búsquedas guardadas — accedé a todas tus búsquedas por tema guardadas anteriormente, con sus versículos, contextos históricos y notas personales',
-      'Confesiones y catecismos — cruce automático por versículo y búsqueda por tema en documentos reformados históricos, ver sección "Confesiones"',
+      'Exégesis del versículo — analizá el versículo seleccionado con IA teológica reformada: contexto histórico, gramática, teología bíblica, doctrina y aplicación expositiva. El resultado aparece a medida que se genera, con títulos y negritas; "⤢ Ampliar" lo abre en una ventana grande para leerlo mejor',
+      'La exégesis de un mismo versículo y traducción se guarda en el dispositivo para no gastar IA de nuevo; si querés un análisis nuevo, tocá el botón otra vez con el resultado a la vista',
+      'Lienzo exegético — creá composiciones visuales con las palabras del versículo; ver la sección "Lienzo"',
+      'Comparar traducciones (⇄) — compará el versículo seleccionado en las 5 traducciones',
+      'Generar diapositivas — arma presentaciones para proyectar; ver la sección "Diapositivas"',
+      'Exportar Word y Exportar PDF — descargá el sermón como .docx editable o como PDF; "Exportar Markdown" está en el menú ⋯ del editor',
+      'Buscar en la Biblia, Buscar en mi biblioteca y Ver búsquedas guardadas — las tres búsquedas del panel; ver sus secciones',
+      'Trivia Bíblica — un juego de preguntas para grupos, en una ventana aparte',
     ],
   },
   {
@@ -579,7 +711,7 @@ const SECTIONS = [
     illu: IlluSlides,
     body: 'El módulo de diapositivas te permite crear presentaciones directamente desde el panel de herramientas y proyectarlas en una pantalla o TV durante el culto. Podés elegir el fondo, agregar título, subtítulo, versículo y puntos por slide.',
     points: [
-      'Abrí el panel de diapositivas desde el botón "Diapositivas" en el panel de herramientas',
+      'Abrí el panel desde el botón "Generar diapositivas" en Herramientas',
       'Elegí el color de fondo de toda la presentación — hay opciones predefinidas o podés poner un color personalizado',
       'Usá "Generar paleta con IA" para que la IA proponga combinaciones de colores según el tema del sermón',
       'Cada diapositiva tiene título, subtítulo, versículo y puntos — todos editables individualmente',
@@ -595,33 +727,32 @@ const SECTIONS = [
     title: 'Dictado por voz',
     subtitle: 'Dictá tu sermón con el micrófono',
     illu: IlluDictation,
-    body: 'El editor incluye dictado por voz para que puedas escribir tu sermón hablando. Ideal para capturar ideas rápidamente o para ministros que prefieren dictar antes de escribir.',
+    body: 'El editor incluye dictado por voz para escribir hablando. Graba tu voz y la transcribe en el servidor con Groq Whisper; por eso necesita conexión a internet y el texto aparece por tandas, no palabra por palabra.',
     points: [
-      'Hacé clic en el ícono 🎤 en la barra de herramientas del editor para iniciar la grabación',
-      'El botón se pone rojo mientras está grabando — hablá con naturalidad y el texto aparece en tiempo real',
-      'Hacé clic de nuevo en 🎤 para detener la grabación e insertar el texto dictado en el editor',
-      'El dictado usa el reconocimiento de voz del navegador — funciona mejor en Chrome',
-      'Podés dictar en español; el sistema reconoce términos bíblicos y teológicos comunes',
-      'Después de dictar podés editar el texto normalmente con todas las herramientas de formato',
+      'Tocá "Dictado" en la barra del editor y aceptá el permiso de micrófono del navegador; el botón se pone rojo mientras graba',
+      'Cada 30 segundos el audio se transcribe y el texto se inserta donde está el cursor; una cuenta regresiva muestra cuánto falta para la próxima tanda y un medidor muestra el nivel de tu voz',
+      'Mientras procesa, el botón dice "Procesando…"; el panel muestra las últimas palabras que se insertaron',
+      'Podés decir la puntuación en voz alta: "coma", "punto", "dos puntos" y "punto y aparte". La IA los convierte en signos solo cuando son claramente una orden (en "que no se coma todo" no toca nada)',
+      'Tocá de nuevo el botón para detener el dictado; lo último que dijiste se transcribe e inserta antes de cortar',
+      'No funciona con el sermón bloqueado en modo Leer; después de dictar, editá el texto normalmente',
     ],
   },
   {
     id: 'presentation',
-    label: 'Presentación',
+    label: 'Presentar',
     icon: IcoPresent,
-    title: 'Modo pantalla completa',
-    subtitle: 'Predicá desde la app sin distracciones',
+    title: 'Presentar y Pantalla completa',
+    subtitle: 'Dos formas de predicar desde la app',
     illu: IlluPresentation,
-    body: 'El modo pantalla completa muestra el sermón en una vista limpia y cómoda para predicar desde el dispositivo. Podés ajustar la letra, el interlineado y navegar por el bosquejo flotante.',
+    body: 'La barra del editor tiene dos modos para el momento de predicar. "Presentar" convierte el sermón en una secuencia de diapositivas con cronómetro; "Pantalla" muestra el sermón completo en una vista de lectura cómoda.',
     points: [
-      'Accedé con el botón "Pantalla" en la barra del editor, o con "Presentar" en el menú superior',
-      'Ajustá el tamaño de letra con A− y A+ para leer cómodamente desde el atril',
-      'Cambiá el interlineado entre 1×, 1.5×, 2× y 2.5× según tu preferencia',
-      'Activá el bosquejo flotante para ver todos los puntos del sermón — hacé clic en cualquier título para saltar directo a ese punto',
-      'El fondo es negro por defecto para mayor contraste — podés cambiarlo a blanco si preferís',
-      'Pinch-to-zoom disponible en tablet y celular para ajustar el tamaño sobre la marcha',
-      'Tus preferencias de tamaño e interlineado se recuerdan para la próxima vez',
-      'Cerrá el modo con la ✕ o presionando Escape',
+      'Presentar — divide el sermón en pasos (títulos, versículos y párrafos, uno por pantalla) sobre fondo negro. Avanzás con clic, con la flecha → o con el botón ›, y retrocedés con ←',
+      'En Presentar, la barra de espacio inicia o pausa el cronómetro de la esquina: se pone naranja a los 25 minutos y roja a los 30. Con ↑ y ↓ desplazás el texto cuando un paso es largo; Esc cierra',
+      'Pantalla — lectura completa y sin distracciones. Ajustá el tamaño de letra con A− y A+, y el interlineado entre 1×, 1.5×, 2× y 2.5×',
+      'En Pantalla podés activar el bosquejo flotante: hacé clic en un título para saltar a ese punto',
+      'El fondo es negro por defecto para mayor contraste; podés cambiarlo a blanco',
+      'Pinch-to-zoom disponible en tablet y celular, y tus preferencias de tamaño e interlineado se recuerdan',
+      'Cerrá cualquiera de los dos con la ✕ o con Esc. Para predicar sin tocar nada por error, combinalo con "Leer" (sermón bloqueado)',
     ],
   },
   {
@@ -631,14 +762,49 @@ const SECTIONS = [
     title: 'Lienzo exegético',
     subtitle: 'Composiciones visuales con versículos',
     illu: IlluCanvas,
-    body: 'El lienzo exegético te permite crear composiciones artísticas con las palabras de un versículo. Cada palabra es un elemento independiente que podés mover, redimensionar y estilizar libremente.',
+    body: 'El lienzo exegético te permite crear composiciones artísticas con las palabras de un versículo. Cada palabra es un elemento independiente que podés mover, redimensionar y estilizar libremente. Se abre desde Herramientas → "Lienzo exegético" o desde el clic derecho en un versículo.',
     points: [
-      'Se abre automáticamente con las palabras del versículo seleccionado distribuidas en el lienzo',
+      'Se abre con las palabras del versículo seleccionado distribuidas en el lienzo',
       'Usá la herramienta de selección (V) para mover, redimensionar y rotar cada palabra',
       'Cambiá el color de fondo con el selector: presets de blanco, crema, negro, azul noche, verde oliva y gris, o color personalizado',
       'Seleccioná elementos específicos antes de exportar para incluir solo lo que querés',
       '"Insertar en sermón" exporta el lienzo como imagen y la incrusta directamente en el editor',
       '"Guardar imagen" descarga el lienzo como archivo JPEG de alta calidad',
+    ],
+  },
+  {
+    id: 'trivia',
+    label: 'Trivia',
+    icon: IcoTrivia,
+    title: 'Trivia bíblica',
+    subtitle: 'Un juego de preguntas para el grupo',
+    body: 'La trivia genera preguntas con IA a partir de un tema, con el texto de la Biblia local de la app. Se juega en una ventana aparte, pensada para proyectar en pantalla.',
+    points: [
+      'Abrila desde Herramientas → "Trivia Bíblica". Si el navegador bloquea la ventana, permití las ventanas emergentes para el sitio',
+      'Elegí el tema entre los de la lista (aleatorio del Antiguo y Nuevo Testamento, libros, personajes, milagros, profetas, epístolas de Pablo…) o escribí el tuyo, por ejemplo "La gracia"',
+      'Configurá la edad del grupo y la dificultad, y elegí el modo de juego: normal, versículo incompleto o turno por turno',
+      'Podés anotar los nombres de los jugadores para llevar el puntaje',
+      'Antes de empezar podés revisar y regenerar cada pregunta (modo clase — revisión)',
+      'Durante el juego: A a D para responder, Espacio para pasar a la siguiente pregunta, M para activar o silenciar el sonido y F para pantalla completa',
+      'Necesita conexión: las preguntas se generan con IA en el momento',
+    ],
+  },
+  {
+    id: 'install',
+    label: 'Instalar',
+    icon: IcoInstall,
+    title: 'Instalar la app y usarla sin conexión',
+    subtitle: 'Como una aplicación más, en el celular o la computadora',
+    illu: IlluInstall,
+    body: 'Púlpito Digital se puede instalar como una aplicación: se abre en su propia ventana, con su ícono, y sigue funcionando si te quedás sin internet.',
+    points: [
+      'Android (Chrome) — a los 30 segundos de abrir la app aparece el aviso "Instalá Púlpito Digital" con el botón "Instalar". Si lo cerraste o no lo viste, en Herramientas encontrás el botón "📲 Instalar app" (solo se muestra cuando el navegador permite instalar)',
+      'iPhone y iPad (Safari) — tocá el botón Compartir y elegí "Agregar a pantalla de inicio". Safari no ofrece el aviso automático',
+      'Computadora (Chrome o Edge) — el botón "📲 Instalar app" de Herramientas o el ícono de instalar al final de la barra de direcciones',
+      'Si no ves la opción en Android: usá Chrome (no el navegador interno de WhatsApp o Instagram), con la dirección en https, fuera de incógnito, y fijate que no la tengas instalada ya',
+      'Sin conexión — la barra superior avisa "Sin conexión — los cambios se guardan localmente". Podés seguir leyendo las Biblias, que se preparan para uso sin conexión, y escribiendo; al volver internet se sincroniza todo',
+      'Las funciones con IA (exégesis, búsquedas por tema, dictado, trivia y la búsqueda por tema de tu biblioteca) necesitan conexión',
+      'Cuando hay una versión nueva de la app, aparece un aviso con el botón "Actualizar ahora"',
     ],
   },
   {
@@ -648,14 +814,15 @@ const SECTIONS = [
     title: 'Atajos de teclado',
     subtitle: 'Trabajá más rápido con el teclado',
     illu: IlluKeyboard,
-    body: 'Púlpito Digital soporta los atajos estándar de edición de texto. Aprenderte los principales te va a ahorrar tiempo durante la preparación del sermón.',
+    body: 'Púlpito Digital soporta los atajos estándar de edición de texto y algunos propios. No hace falta guardar: el guardado es siempre automático.',
     points: [
-      'Ctrl+B / Cmd+B — Negrita',
-      'Ctrl+I / Cmd+I — Cursiva',
-      'Ctrl+U / Cmd+U — Subrayado',
+      'Ctrl+B / Cmd+B — Negrita · Ctrl+I / Cmd+I — Cursiva · Ctrl+U / Cmd+U — Subrayado',
       'Ctrl+Z / Cmd+Z — Deshacer · Ctrl+Y / Cmd+Y — Rehacer',
-      'Ctrl+S / Cmd+S — El guardado es automático, pero podés usarlo para forzar guardado inmediato',
-      'Esc — Cerrá modales y paneles abiertos',
+      'Tab después de escribir una referencia (por ejemplo "Jn 3:16") — la reemplaza por el versículo completo; en celular se usa Enter',
+      'En Presentar — → o clic avanza, ← retrocede, espacio inicia o pausa el cronómetro, ↑ y ↓ desplazan el texto, Esc cierra',
+      'En la ventana de página de tu biblioteca — ← y → pasan a la página anterior o siguiente, y Esc la cierra',
+      'En el lienzo — V activa la herramienta de selección',
+      'Esc — cierra modales, menús y paneles abiertos',
     ],
   },
 ]
@@ -765,9 +932,11 @@ export default function HelpModal({ onClose, isMobile = false }) {
 
           {/* Cuerpo */}
           <div style={{ padding: isMobile ? '14px 16px' : '20px 24px', flex: 1 }}>
-            <div style={{ marginBottom: 16 }}>
-              <IllusComponent />
-            </div>
+            {IllusComponent && (
+              <div style={{ marginBottom: 16 }}>
+                <IllusComponent />
+              </div>
+            )}
             <p style={{
               fontSize: '0.85rem', lineHeight: 1.7,
               color: 'var(--text-muted)', margin: '0 0 14px',
